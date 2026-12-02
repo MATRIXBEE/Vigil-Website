@@ -1,4 +1,4 @@
-"""Browser QA for the four static pages and inactive confirmation fixture.
+"""Browser QA for public static pages and the inactive confirmation fixture.
 
 Requires Python Playwright and Chromium or CHROME. Runs its own local server.
 VIGIL_SHOTS can point screenshots outside the checkout.
@@ -47,13 +47,15 @@ async def main():
                 page.on('pageerror', lambda error: errors.append(str(error)))
                 page.on('console', lambda message: console_errors.append(message.text + ' ' + str(message.location.get('url', ''))) if message.type == 'error' else None)
                 page.on('response', lambda response: errors.append(f'{response.status} {response.url}') if response.status >= 400 and response.url.startswith(base) else None)
-                for route in ['agenda', 'speakers', 'about', 'partners']:
+                for route in ['agenda', 'speakers', 'about', 'partners', 'faq', 'speakers/ike-aigbogun']:
                     response = await page.goto(f'{base}/{route}/', wait_until='domcontentloaded')
                     prefix = f'{width}px /{route}/'
                     check(prefix + ' direct load', response.status == 200)
                     check(prefix + ' title and main', await page.locator('h1').count() == 1 and await page.locator('main').count() == 1)
                     check(prefix + ' no overflow', await page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1'))
-                    check(prefix + ' active nav', await page.locator('nav[aria-label="Main"] [aria-current="page"]').count() == 1)
+                    check(prefix + ' active nav', await page.locator('nav[aria-label="Main"] [aria-current="page"]').count() == (0 if route == 'faq' else 1))
+                    check(prefix + ' Home first', await page.locator('nav[aria-label="Main"] a').first.inner_text() == 'Home'
+                          and await page.locator('nav[aria-label="Main"] a').first.get_attribute('href') == '/')
                     check(prefix + ' local assets', await page.evaluate("""async () => {
                       const images = [...document.images]; images.forEach(img => img.loading = 'eager');
                       await Promise.all(images.map(img => img.decode().catch(() => null)));
@@ -150,9 +152,28 @@ async def main():
                     elif route == 'about':
                         check(prefix + ' host anchor', await page.locator('#host').count() == 1)
                         check(prefix + ' experience logos', await page.locator('.logo-plates img').count() == 3)
-                    else:
+                    elif route == 'partners':
                         check(prefix + ' fifteen current logos', await page.locator('#currentPartners img').count() == 15)
                         check(prefix + ' approved contact', await page.locator('a[href="mailto:ike@wearevigil.global?subject=Partnering%20with%20VIGIL"]').count() == 2)
+                        check(prefix + ' independence message', 'Evidence first.' in await page.locator('.promise').inner_text())
+                    elif route == 'faq':
+                        check(prefix + ' three FAQ groups', await page.locator('.faq-wrap').count() == 3)
+                        await page.locator('summary').first.click()
+                        check(prefix + ' FAQ disclosure', await page.locator('details').first.get_attribute('open') is not None)
+                    else:
+                        check(prefix + ' Ike canonical', await page.locator('link[rel="canonical"]').get_attribute('href') == 'https://vigil-website-beige.vercel.app/speakers/ike-aigbogun/')
+                        check(prefix + ' exact LinkedIn share target', 'url=https%3A%2F%2Fvigil-website-beige.vercel.app%2Fspeakers%2Fike-aigbogun%2F' in await page.locator('a:has-text("Share on LinkedIn")').get_attribute('href'))
+                        check(prefix + ' local time', 'Your local time:' in await page.locator('[data-local-window]').first.inner_text())
+                        check(prefix + ' summit Google calendar', 'RRULE' in await page.locator('[data-calendar-google]').get_attribute('href'))
+                        async with page.expect_download() as download:
+                            await page.locator('a[download]').click()
+                        check(prefix + ' card download', (await download.value).suggested_filename == 'Ike-Aigbogun-VIGIL-Summit-2027.png')
+                        check(prefix + ' real breadcrumb', await page.locator('.breadcrumb a').count() == 2)
+                        if width == 1440:
+                            await context.grant_permissions(['clipboard-read', 'clipboard-write'], origin=base)
+                            await page.locator('[data-copy-profile]').click()
+                            check('Ike copy profile link', await page.locator('#copyStatus').inner_text() == 'Link copied'
+                                  and await page.evaluate('navigator.clipboard.readText()') == 'https://vigil-website-beige.vercel.app/speakers/ike-aigbogun/')
                     if width <= 960:
                         burger = page.locator('#burger')
                         await burger.click()
@@ -160,7 +181,7 @@ async def main():
                         await page.keyboard.press('Escape')
                         check(prefix + ' mobile menu Escape', not await page.locator('#mobileMenu').is_visible())
                     if width in (1440, 390):
-                        await page.screenshot(path=str(SHOTS / f'{route}-{width}.png'), full_page=True)
+                        await page.screenshot(path=str(SHOTS / f'{route.replace("/", "-")}-{width}.png'), full_page=True)
                         if route == 'speakers':
                             await page.locator('.host-feature').screenshot(path=str(SHOTS / f'speakers-host-{width}.png'))
                 await context.close()

@@ -46,7 +46,7 @@ check('all free and VIP page actions use the approved invitations', () => {
   }
   assert.ok(read('assets/agenda-page.js').includes(vip));
 });
-check('speaker directory has combined day and pillar filters and no unbuilt profile links', () => {
+check('speaker directory has combined day and pillar filters and only a built profile link', () => {
   assert.match(pages.speakers, /id="speakerDay"/);
   assert.match(pages.speakers, /id="speakerPillar"/);
   assert.deepEqual([...pages.speakers.matchAll(/<option value="(vision|tools|data|ai|roadmap)">/g)].map(match => match[1]),
@@ -69,7 +69,9 @@ check('speaker directory has combined day and pillar filters and no unbuilt prof
   assert.match(script, /session\.track === pillar\.value/);
   assert.match(script, /pillar\.value === 'vision' && session\.day === 1/);
   assert.match(script, /pillar\.value === 'roadmap' && session\.day === 5/);
-  assert.doesNotMatch(script, /href=.*profile/);
+  assert.match(script, /href="\/speakers\/ike-aigbogun\/"/);
+  assert.ok(fs.existsSync(path.join(root, 'speakers/ike-aigbogun/index.html')));
+  assert.equal((script.match(/speaker-profile-link/g) || []).length, 1);
   const css = read('assets/speakers.css');
   assert.match(css, /clip-path: none/);
   assert.match(css, /body\[data-page="speakers"\]/);
@@ -99,7 +101,64 @@ check('about host anchor, approved experience logos and independence copy are pr
   const html = pages.about;
   assert.match(html, /id="host"/);
   for (const logo of ['morrisons', 'cority', 'unilever']) assert.ok(html.includes(`/assets/experience/${logo}.webp`));
-  assert.match(html, /Sponsors support VIGIL but never steer content, speakers or data/);
+  assert.match(html, /Evidence first\./);
+  assert.match(html, /research, findings, speaker selection and editorial content remain independent/);
+});
+check('Ike corrections, partner positioning and cycle order use the confirmed copy', () => {
+  const home = read('index.html');
+  const about = pages.about;
+  const partners = pages.partners;
+  assert.match(about, /Join the conversation on <span class="su">1 March<\/span>/);
+  assert.match(home, /Meet the forward-thinking organisations committed to advancing digital HSE and investing in the digital capability of their people, by bringing their teams to VIGIL 2027\./);
+  for (const html of [home, partners]) {
+    assert.match(html, /Help advance the future of/);
+    assert.match(html, /VIGIL is built on evidence, independent thinking and meaningful industry dialogue/);
+    assert.match(html, /research, findings, speaker selection and editorial content remain independent/);
+  }
+  const cycle = ['VIGIL Checkpoint', 'VIGIL Summit</h3>', 'VIGIL Labs &amp; Sprint', 'State of Digital HSE Report'];
+  const positions = cycle.map(text => about.indexOf(text));
+  assert.ok(positions.every((position, index) => position >= 0 && (!index || position > positions[index - 1])));
+  for (const paragraph of ['With over 17 years of experience in health and safety',
+    'Having worked across both the practitioner and technology sides of HSE',
+    'She is a strong advocate for a digitally capable HSE workforce',
+    'She founded VIGIL to bring evidence, industry expertise and practical learning together']) assert.ok(about.includes(paragraph));
+});
+check('Home is first in desktop and mobile menus on every public route', () => {
+  for (const html of [read('index.html'), ...Object.values(pages), read('faq/index.html'), read('speakers/ike-aigbogun/index.html')]) {
+    assert.match(html, /<ul class="menu">\s*<li><a href="\/">Home<\/a><\/li>/);
+    assert.match(html, /<nav class="mobile-menu"[^>]*>\s*<a[^>]*href="\/"[^>]*>Home/);
+  }
+});
+check('Ike profile has real assets, canonical sharing metadata and approved biography', () => {
+  const html = read('speakers/ike-aigbogun/index.html');
+  const card = fs.readFileSync(path.join(root, 'assets/speaker-cards/ike-aigbogun.png'));
+  const preview = fs.readFileSync(path.join(root, 'assets/speaker-cards/ike-aigbogun-og.png'));
+  assert.equal(card.toString('ascii', 1, 4), 'PNG');
+  assert.equal(card.readUInt32BE(16), 1080);
+  assert.equal(card.readUInt32BE(20), 1350);
+  assert.equal(preview.toString('ascii', 1, 4), 'PNG');
+  assert.equal(preview.readUInt32BE(16), 1200);
+  assert.equal(preview.readUInt32BE(20), 630);
+  assert.match(html, /rel="canonical" href="https:\/\/vigil-website-beige\.vercel\.app\/speakers\/ike-aigbogun\/"/);
+  assert.match(html, /property="og:image" content="https:\/\/vigil-website-beige\.vercel\.app\/assets\/speaker-cards\/ike-aigbogun-og\.png"/);
+  assert.match(html, /data-copy-profile="https:\/\/vigil-website-beige\.vercel\.app\/speakers\/ike-aigbogun\/"/);
+  assert.match(html, /download="Ike-Aigbogun-VIGIL-Summit-2027\.png"/);
+  assert.match(html, /Digital Skills: Design, Build, Automate, Analyse/);
+  assert.match(html, /data-calendar-google/);
+  assert.match(html, /data-calendar-ics/);
+  for (const paragraph of ['With over 17 years of experience in health and safety',
+    'Having worked across both the practitioner and technology sides of HSE',
+    'She is a strong advocate for a digitally capable HSE workforce',
+    'She founded VIGIL to bring evidence, industry expertise and practical learning together']) assert.ok(html.includes(paragraph));
+  for (const match of html.matchAll(/(?:src|href)="(\/assets\/[^"?#]+)"/g)) assert.ok(fs.existsSync(path.join(root, match[1].slice(1))), match[1]);
+});
+check('standalone FAQ groups preserve approved facts and working routes', () => {
+  const html = read('faq/index.html');
+  for (const label of ['Attending the Summit', 'Passes and teams', 'Platform and participation']) assert.ok(html.includes(label));
+  assert.match(html, /48-hour access to session recordings/);
+  assert.match(html, /Data &amp; Evidence, Digital Tools &amp; Systems, and AI &amp; Automation/);
+  assert.match(html, /href="https:\/\/summit\.wearevigil\.global\/p\/register"/);
+  assert.match(html, /href="\/partners\/"/);
 });
 check('thank-you component remains detached from public pages and URL triggers', () => {
   const js = read('assets/registration-thank-you.js');

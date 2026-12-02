@@ -27,7 +27,10 @@
       ? `<div class="vframe"><img src="/assets/speakers/${speaker.file}-portrait.webp" alt="Portrait of ${escape(speaker.name)}" loading="lazy" width="720" height="900"></div>`
       : '<div class="vframe tba"><img src="/assets/branding/vigil-mark.svg" alt="" width="68" height="73"></div>';
     const labels = [...new Set(speaker.sessions.map(item => item.label))];
-    return `<article class="speaker-card">${frame}<h3>${escape(speaker.name)}</h3>${labels.length ? labels.map(label => `<p>${escape(label)}</p>`).join('') : '<p>To be announced</p>'}</article>`;
+    const nameAndPortrait = speaker.name === 'Ike Aigbogun'
+      ? `<a class="speaker-profile-link" href="/speakers/ike-aigbogun/" aria-label="View Ike Aigbogun's speaker profile">${frame}<h3>${escape(speaker.name)}</h3></a>`
+      : `${frame}<h3>${escape(speaker.name)}</h3>`;
+    return `<article class="speaker-card">${nameAndPortrait}${labels.length ? labels.map(label => `<p>${escape(label)}</p>`).join('') : '<p>To be announced</p>'}</article>`;
   }
   grid.innerHTML = namedSpeakers.map(renderCard).join('');
   tbaGrid.innerHTML = unannouncedSpeakers.map(renderCard).join('');

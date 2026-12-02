@@ -272,6 +272,7 @@ section{position:relative;padding:var(--sec) 0}
 /* Corporate attendee logo space */
 .partners-row{margin-top:clamp(44px,5vw,64px);padding-top:28px;border-top:1px solid var(--line)}
 .partners-head h2{font-size:clamp(22px,2.3vw,30px);font-weight:500;line-height:1.2;margin-bottom:18px}
+.company-explainer{max-width:920px;margin-top:18px;color:var(--mist);font-size:15.5px;line-height:1.6}
 .company-placeholder{min-height:116px;display:flex;align-items:center;gap:20px;padding:24px clamp(24px,3vw,40px);border:1px solid var(--line-2);border-left:2px solid var(--teal);border-radius:var(--r);background:linear-gradient(110deg,rgba(0,210,197,.07),rgba(11,29,39,.35))}
 .company-placeholder .tri{flex:none;color:var(--teal)}
 .company-placeholder p{font-size:15.5px;line-height:1.5;color:var(--mist)}
@@ -542,11 +543,17 @@ section{position:relative;padding:var(--sec) 0}
 /* =========================================================================
    09 PARTNERS
    ========================================================================= */
-.pt-grid{display:grid;grid-template-columns:1fr;gap:clamp(36px,4vw,56px);align-items:start}
-.pt-intro{max-width:800px}
+ #partners{padding-block:clamp(68px,7vw,104px)}
+ .pt-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);column-gap:clamp(36px,5vw,72px);row-gap:clamp(30px,3.5vw,44px);align-items:start}
+ .pt-intro{min-width:0}
 .indep{display:flex;gap:14px;align-items:flex-start;margin-top:28px;padding:18px 20px;border:1px solid var(--line-2);border-left:2px solid var(--teal);border-radius:var(--r);font-size:15.5px}
 .indep .tri{color:var(--teal);margin-top:7px}
-.pt-grid .btn{margin-top:32px}
+.indep h3{font-size:20px;font-weight:500;margin-bottom:10px}
+.indep p+p{margin-top:10px}
+ .pt-evidence{min-width:0;margin-top:clamp(36px,4vw,52px)}
+.pt-intro>.lead+.lead{margin-top:14px}
+ .pt-intro .btn{margin-top:28px}
+ .pt-grid>.category-sponsors,.pt-grid>.pt-summit-logos{grid-column:1/-1}
 .category-sponsors{padding:clamp(26px,3.5vw,42px);border:1px solid var(--teal);border-left:3px solid var(--teal);background:linear-gradient(115deg,rgba(0,210,197,.12),var(--deep) 70%);border-radius:var(--r)}
 .category-sponsors h3,.pt-logos-l h3{font-size:clamp(22px,2.4vw,30px);font-weight:500;line-height:1.2}
 .category-sponsors h3{margin-bottom:24px}
@@ -558,6 +565,7 @@ section{position:relative;padding:var(--sec) 0}
 .pt-logos .plate img{display:block;max-height:78px;max-width:100%;width:auto;height:auto;object-fit:contain}
 .pt-logos .plate.tall img{max-height:88px}
 .pt-logos-l{margin-bottom:18px}
+ @media (max-width:1100px){.pt-grid{grid-template-columns:minmax(0,1fr);gap:clamp(24px,3vw,36px)}.pt-evidence{margin-top:0}.pt-grid>.category-sponsors,.pt-grid>.pt-summit-logos{grid-column:auto}}
 @media (max-width:1050px){.pt-logos{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:640px){.pt-logos{grid-template-columns:repeat(2,minmax(0,1fr))}.category-logos{grid-template-columns:1fr}.category-logos .plate{height:120px;padding:12px 18px}}
 @media (max-width:420px){.pt-logos .plate{height:104px;padding:12px}.pt-logos .plate img,.pt-logos .plate.tall img{max-height:68px}.exp-list .plate{width:calc((100% - 20px)/2)}}
@@ -656,12 +664,13 @@ footer ul a:hover{color:var(--teal)}
      ===================================================================== -->
 <header class="nav" id="nav">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="VIGIL home">
+    <a class="brand" href="/" aria-label="VIGIL home">
       <!-- Logo vectors taken from VIGIL Brand Identity Guidelines v1.0 (p.5). Swap for Ike's approved SVG files. -->
       <img src="assets/branding/vigil-logo-horizontal-night.svg" alt="VIGIL" width="128" height="29">
     </a>
     <nav aria-label="Main">
       <ul class="menu">
+        <li><a href="/">Home</a></li>
         <li><a href="#days" data-spy="days">Agenda</a></li>
         <li><a href="#speakers" data-spy="speakers">Speakers</a></li>
         <li><a href="#check" data-spy="check">Checkpoint</a></li>
@@ -676,6 +685,7 @@ footer ul a:hover{color:var(--teal)}
   </div>
 </header>
 <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile">
+  <a class="m" href="/">Home <span class="tri"></span></a>
   <a class="m" href="#days">Agenda <span class="tri"></span></a>
   <a class="m" href="#speakers">Speakers <span class="tri"></span></a>
   <a class="m" href="#check">Checkpoint <span class="tri"></span></a>
@@ -791,6 +801,7 @@ footer ul a:hover{color:var(--teal)}
         <span class="tri" aria-hidden="true"></span>
         <p>Corporate attendee logos will appear here once confirmed.</p>
       </div>
+      <p class="company-explainer">Meet the forward-thinking organisations committed to advancing digital HSE and investing in the digital capability of their people, by bringing their teams to VIGIL 2027.</p>
     </div>
   </div>
 </section>
@@ -1009,11 +1020,13 @@ footer ul a:hover{color:var(--teal)}
   <div class="wrap pt-grid">
     <div class="reveal pt-intro">
       <p class="label"><span class="tri"></span>Partner with VIGIL</p>
-      <h2 class="h2" id="ptTitle">Reach the people who <span class="su">shortlist</span> safety tools.</h2>
-      <p class="lead">Reach HSE decision-makers who choose and approve safety tools.</p>
-      <p class="indep"><span class="tri"></span><span><b style="font-weight:500">Our independence promise.</b> Sponsors support VIGIL but never steer content, speakers or data.</span></p>
+      <h2 class="h2" id="ptTitle">Help advance the future of <span class="su">digital HSE.</span></h2>
+      <p class="lead">Join a growing global platform bringing together professionals, industry leaders and organisations committed to advancing digital HSE.</p>
+      <p class="lead">Whether your ambition is to build brand visibility, share expertise, connect with the profession or support research and workforce capability development, VIGIL offers opportunities for meaningful collaboration.</p>
+      <p class="lead">Tell us what you want to achieve, and let's explore how we can work together.</p>
       <a class="btn btn-primary" href="mailto:ike@wearevigil.global?subject=Partnering%20with%20VIGIL">Partner with VIGIL <svg class="arr" viewBox="0 0 14 10" aria-hidden="true"><path d="M0 5h12M8 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
     </div>
+    <div class="indep pt-evidence reveal d1"><span class="tri" aria-hidden="true"></span><div><h3>Evidence first.</h3><p>VIGIL is built on evidence, independent thinking and meaningful industry dialogue.</p><p>Our partners and sponsors support our mission, helping us extend our reach and create opportunities for the profession. However, our research, findings, speaker selection and editorial content remain independent.</p></div></div>
     <div class="category-sponsors reveal d1" aria-labelledby="categoryTitle">
       <h3 id="categoryTitle">Category Sponsors</h3>
       <div class="category-logos">
@@ -1022,7 +1035,7 @@ footer ul a:hover{color:var(--teal)}
         <div class="plate"><img src="assets/sponsors/cts.webp" alt="CTS Globe logo" loading="lazy" width="850" height="850"></div>
       </div>
     </div>
-    <div class="reveal d1">
+    <div class="pt-summit-logos reveal d1">
       <div class="pt-logos-l"><h3 id="summitPartnersTitle">Summit Partners</h3></div>
       <div class="pt-logos">
         <div class="plate"><img src="assets/sponsors/ai-in-hse.webp" alt="AI in HSE logo" loading="lazy" width="1200" height="282"></div>
@@ -1117,9 +1130,9 @@ footer ul a:hover{color:var(--teal)}
         <p>VIGIL is the independent, practitioner-built platform for digital safety. The VIGIL Checkpoint is our industry diagnostic exploring how HSE professionals and organisations are progressing across Data &amp; Evidence, Digital Tools &amp; Systems, and AI &amp; Automation. Each March, the VIGIL Summit brings the profession together for five days of evidence, debate and planning, so safety leaders act on data, not instinct.</p>
         <a class="mail" href="mailto:ike@wearevigil.global">ike@wearevigil.global</a>
       </div>
-      <div><h4>Summit</h4><ul><li><a href="/agenda/">Agenda</a></li><li><a href="/speakers/">Speakers</a></li><li><a data-register="free" href="https://summit.wearevigil.global/p/register">Register</a></li><li><a href="/faq" data-proto="/faq">FAQ</a></li></ul></div>
-      <div><h4>Platform</h4><ul><li><a href="https://checkpoint.wearevigil.global/?utm_source=site&amp;utm_medium=footer&amp;utm_campaign=summit2027" target="_blank" rel="noopener">Checkpoint</a></li><li><a href="/report" data-proto="/report">Report</a></li><li><a href="/about/">About</a></li></ul></div>
-      <div><h4>Get involved</h4><ul><li><a href="/partners/">Partners</a></li><li><a href="/contact" data-proto="/contact">Contact</a></li></ul></div>
+      <div><h4>Summit</h4><ul><li><a href="/agenda/">Agenda</a></li><li><a href="/speakers/">Speakers</a></li><li><a data-register="free" href="https://summit.wearevigil.global/p/register">Register</a></li><li><a href="/faq/">FAQ</a></li></ul></div>
+      <div><h4>Platform</h4><ul><li><a href="https://checkpoint.wearevigil.global/?utm_source=site&amp;utm_medium=footer&amp;utm_campaign=summit2027" target="_blank" rel="noopener">Checkpoint</a></li><li><a href="/about/">About</a></li></ul></div>
+      <div><h4>Get involved</h4><ul><li><a href="/partners/">Partners</a></li><li><a href="mailto:ike@wearevigil.global">Contact</a></li></ul></div>
       <div><h4>Legal</h4><ul><li><a href="/privacy" data-proto="/privacy">Privacy</a></li><li><a href="/terms" data-proto="/terms">Terms</a></li><li><a href="/code-of-conduct" data-proto="/code-of-conduct">Code of conduct</a></li></ul></div>
     </div>
     <div class="f-bottom"><span>© 2027 VIGIL · Summit times shown in GMT</span><span class="so">Keep watch. Lead with evidence.</span></div>

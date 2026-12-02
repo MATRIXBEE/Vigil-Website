@@ -231,7 +231,7 @@ check('partners: HeyLina replaces Ensured Safety; NEBOSH excluded; no public pri
 });
 
 check('Category Sponsors and Summit Partners have their exact distinct logo sets', () => {
-  const category = slice('<div class="category-logos">', '<div class="reveal d1">');
+  const category = slice('<div class="category-logos">', '<div class="pt-summit-logos reveal d1">');
   const summit = slice('<div class="pt-logos">', '</section>');
   const refs = source => [...source.matchAll(/src="assets\/sponsors\/([^\"]+\.webp)" alt="([^\"]+)"/g)];
   const categoryFiles = ['flocrunch', 'nutheory', 'cts'];

@@ -1,5 +1,37 @@
 # VIGIL Summit 2027 · v4 final validation
 
+## Set 2 release checks · 2 December 2026
+
+The confirmed Ike corrections, About cycle order, Home navigation, Ike's
+speaker profile, grouped standalone FAQ and refined homepage Partners layout
+are in the release checkout. The private VIP and legal review templates are
+outside this release. No external Tickets edit, MailerLite integration or live
+registration submission occurred in these checks.
+
+| Local check | Result |
+| --- | --- |
+| `node tests/verify.mjs` | 32/32 passed |
+| `node tests/content.mjs` | 43/43 passed |
+| `node tests/pages.mjs` | 13/13 passed |
+| `python tests/browser_check.py` | 240/240 passed |
+| `python tests/pages_browser_check.py` | 526/526 passed |
+| `git diff --check` | Passed |
+
+The page browser suite directly loaded the existing pages, FAQ and Ike profile
+at 1440, 1366, 1024, 768, 390 and 375px. It checked images, direct links,
+horizontal overflow, day and pillar filters, calendar downloads, mobile
+navigation, profile sharing targets and clipboard copying. It reported no
+application console errors or missing local assets. The homepage browser
+suite checked the same six widths and exited successfully. The homepage
+Partners layout and all 15 logo images were checked at 1440, 1024 and 390px,
+with no overflow or missing images. Screenshots were inspected outside this
+repository.
+
+External social crawler previews for the new profile remain unverified.
+Ayomide's approved image, job details and
+biography, the external Tickets editor, and approved legal text are still
+needed for their respective publication steps.
+
 ## Local timezone and speaker-filter update · 27 November 2026
 
 The homepage event strip now displays GMT (2:00 PM – 5:00 PM), US Eastern

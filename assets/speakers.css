@@ -9,6 +9,15 @@ body[data-page="speakers"] .speaker-card .vframe img {
   object-fit: cover;
   object-position: center top;
 }
+.speaker-profile-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.speaker-profile-link:hover h3,
+.speaker-profile-link:focus-visible h3 {
+  color: var(--teal);
+}
 body[data-page="speakers"] .host-feature {
   padding: 48px 0;
 }

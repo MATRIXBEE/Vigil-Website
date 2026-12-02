@@ -1,8 +1,8 @@
 # VIGIL Summit 2027 · v4
 
 Buildless HTML/CSS/vanilla JavaScript project. The approved v4 homepage is
-preserved. The 24 November 2026 update adds four static page routes and an
-inactive registration-confirmation preview.
+preserved. The Set 2 update adds the confirmed copy, an Ike speaker profile,
+the refined homepage Partners layout and a standalone FAQ.
 
 ## Open the site
 
@@ -12,8 +12,9 @@ Serve this folder so the page routes and absolute asset paths resolve:
 python -m http.server 5501 --bind 127.0.0.1
 ```
 
-Visit http://localhost:5501/, plus `/agenda/`, `/speakers/`, `/about/` and
-`/partners/`. No npm installation or framework build is required.
+Visit http://localhost:5501/, plus `/agenda/`, `/speakers/`,
+`/speakers/ike-aigbogun/`, `/about/`, `/partners/` and `/faq/`.
+No npm installation or framework build is required.
 Poppins loads from Google Fonts; external services require internet access.
 
 ## Current behaviour
@@ -21,6 +22,13 @@ Poppins loads from Google Fonts; external services require internet access.
 - Dedicated static Agenda, Speakers, About and Partners routes share the v4
   branding, navigation and responsive design. The homepage section links still
   work; completed directory/footer links open their corresponding routes.
+- A directly loadable Ike Aigbogun profile reuses her approved biography and
+  portrait, shows confirmed Summit participation in GMT and visitor local time,
+  and offers a downloadable 1080 × 1350 speaker card. External social crawler
+  previews have not been verified. Ayomide Ojo has no
+  published profile because his required approved details and image are absent.
+- The standalone FAQ groups approved attendance, pass and platform answers;
+  the working homepage FAQ remains.
 - The Speakers directory has combined day/five-pillar filters. The Agenda route has
   five day tabs, applicable track filters, GMT and local-time tools, and calendar
   downloads. The About route includes the host and platform cycle. The Partners
@@ -46,14 +54,16 @@ Poppins loads from Google Fonts; external services require internet access.
 - Fourteen speaker cards: ten supplied portraits, one reserved keynote card and
   three additional unnamed speaker slots.
 - An "In Good Company" placeholder after the countdown, reserved for confirmed
-  corporate attendee logos. It contains no company claims or carousel.
+  corporate attendee logos, with Ike's explanatory paragraph below it. It
+  contains no unconfirmed logos or carousel.
 - Three Category Sponsors (FloCrunch, nuTheory and CTS Globe) and twelve distinct
   Summit Partners in a compact responsive grid. HeyLina replaces Ensured Safety;
   NEBOSH remains excluded. HAOP uses the same off-white card as every partner,
   with a separate transparent light-card asset and navy lettering.
 - Morrisons, Cority and Unilever logos under the host's experience section.
   All displayed organisation logos have transparent image backgrounds.
-- Nine FAQ disclosures, responsive navigation, speaker rail and scroll effects.
+- Nine homepage FAQ disclosures, responsive navigation, speaker rail and scroll
+  effects. Home is first in the full desktop and mobile menus.
 
 Free registration and Heartbeat links use
 https://summit.wearevigil.global/p/register. Paid-pass CTAs use separate
@@ -111,8 +121,8 @@ for the current published revision.
 - HeyLina's supplied lime lettering has limited contrast on the required
   off-white card; its brand colour is preserved. HAOP's original transparent
   asset is retained, alongside a light-card copy with navy lettering.
-- The presentation of "In Good Company" beyond this placeholder remains a design
-  decision for discussion once corporate attendee logos are confirmed.
+- Confirmed corporate attendee logos have not yet been supplied for "In Good
+  Company"; its placeholder and explanatory copy remain.
 - The separately hosted VIP tickets page already has a Corporate section, but
   its editable source is unavailable here. Its required link and invoice updates
   are documented in `VIP-Landing-Page-Update.md`; that page is unchanged.
@@ -126,8 +136,9 @@ for the current published revision.
   latest connected email and its written corrections were reviewed.
 - Some agenda speakers, Sarah Power/Powers spelling, the 2026 sample size and
   documented programme-duration conflicts still need client confirmation.
-- Other inner pages remain outside this homepage build; existing `data-proto`
-  links display a contact message. Registration links use the real external site.
+- Approved copy for Privacy, Terms and Code of Conduct is still missing; their
+  existing homepage `data-proto` links display a contact message. No draft
+  legal page or tracking integration is public.
 - Registration, payments, Zoom/Heartbeat access, recordings, certificates and full
   Checkpoint reports are handled by external services, not this static homepage.
 - Google Calendar saving, Outlook import, screen readers, non-Chromium browsers

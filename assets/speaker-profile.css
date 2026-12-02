@@ -1,0 +1,23 @@
+/* Shared by directly loadable speaker profiles. */
+.breadcrumb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;color:var(--mist);margin-bottom:32px}
+.breadcrumb a{color:var(--teal);text-decoration:none}
+.breadcrumb a:hover{text-decoration:underline}
+.profile-hero{padding-top:clamp(54px,7vw,84px)}
+.profile-grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px;align-items:center}
+.profile-photo{width:240px;height:300px;object-fit:cover;object-position:center top;border:1px solid var(--line-2);border-radius:var(--r)}
+.profile-grid h1{font-size:clamp(44px,6vw,76px);line-height:1.08;margin:18px 0}
+.profile-grid p:not(.label):not(.fine){color:var(--mist);margin-top:12px}
+.profile-grid .profile-role{font-size:clamp(17px,2vw,22px);color:var(--white)!important}
+.profile-copy{border:0;background:none;cursor:pointer;font-family:inherit}
+.profile-sessions+.actions button.link{border:0;border-bottom:1px solid currentColor;background:none;color:var(--teal);font:500 14px Poppins,system-ui,sans-serif;cursor:pointer}
+#copyStatus{min-height:1.6em;margin-top:8px;color:var(--teal)}
+.narrow{max-width:890px}
+.narrow h2{margin:14px 0 26px}
+.narrow p:not(.label){color:var(--mist);margin-top:18px}
+.profile-sessions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:32px}
+.profile-sessions .card{border-top:2px solid var(--teal)}
+.profile-sessions .card .fine{color:var(--teal)}
+.profile-sessions .label{margin-bottom:14px}
+.profile-sessions h3{font-size:clamp(20px,2.5vw,26px)}
+.profile-sessions .card p{margin-top:12px}
+@media(max-width:700px){.profile-grid,.profile-sessions{grid-template-columns:1fr}.profile-photo{width:180px;height:225px}.profile-grid h1{font-size:clamp(42px,10vw,58px)}}

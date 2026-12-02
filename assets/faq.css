@@ -1,0 +1,7 @@
+.faq-wrap{max-width:880px}
+.faq-wrap h2{margin-bottom:28px}
+.faq-wrap .disclosure{margin-top:0}
+.faq-wrap .disclosure:last-child{border-bottom:1px solid var(--line-2)}
+.faq-wrap .disclosure summary{font-size:clamp(17px,2vw,21px)}
+.faq-wrap .disclosure .body{line-height:1.7}
+.faq-wrap .disclosure .body p+p{margin-top:14px}
