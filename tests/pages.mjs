@@ -9,6 +9,9 @@ const routes = ['agenda', 'speakers', 'about', 'partners'];
 const pages = Object.fromEntries(routes.map(route => [route, read(`${route}/index.html`)]));
 const free = 'https://summit.wearevigil.global/p/register';
 const vip = 'https://summit.wearevigil.global/invitation?code=GC647E';
+const vipPlus = 'https://summit.wearevigil.global/invitation?code=683CEE';
+const corporate = 'https://summit.wearevigil.global/invitation?code=C7GA72';
+const vipPage = read('vip/index.html');
 let count = 0;
 function check(name, fn) { fn(); console.log(`PASS ${name}`); count++; }
 
@@ -37,14 +40,49 @@ check('every local image, stylesheet, script and SVG favicon exists', () => {
     }
   }
 });
-check('all free and VIP page actions use the approved invitations', () => {
+check('every Get your VIP pass action uses the invitation while VIP menus use the sales route', () => {
   for (const [route, html] of Object.entries(pages)) {
     assert.ok(html.includes(free), route);
     for (const match of html.matchAll(/href="(https:\/\/summit\.wearevigil\.global\/[^\"]+)"/g)) {
       assert.ok([free, vip].includes(match[1]), `${route}: ${match[1]}`);
     }
   }
-  assert.ok(read('assets/agenda-page.js').includes(vip));
+  const home = read('index.html');
+  for (const html of [home, ...Object.values(pages), read('assets/registration-thank-you.js')])
+    for (const match of html.matchAll(/<a\b[^>]*>Get your VIP pass<\/a>/g)) assert.ok(match[0].includes(`href="${vip}"`));
+  assert.match(read('assets/agenda-page.js'), /day\.vip \? 'https:\/\/summit\.wearevigil\.global\/invitation\?code=GC647E'/);
+  assert.doesNotMatch(home + pages.agenda + read('assets/registration-thank-you.js'), /href="\/vip\/">Get your VIP pass/);
+});
+check('VIP sales route has its own direct checkout actions and working local assets', () => {
+  assert.match(vipPage, /<body data-page="vip">/);
+  assert.match(vipPage, /<main id="main">/);
+  assert.match(vipPage, /href="#main">Skip to content/);
+  assert.match(vipPage, /href="\/">Home<\/a>/);
+  assert.equal((vipPage.match(/>Get your VIP pass<\/a>/g) || []).length, 3);
+  for (const match of vipPage.matchAll(/<a\b[^>]*>Get your VIP pass<\/a>/g)) assert.ok(match[0].includes(`href="${vip}"`));
+  assert.ok(vipPage.includes(`href="${vipPlus}">Get VIP+</a>`));
+  assert.ok(vipPage.includes(`href="${corporate}">Join with your team</a>`));
+  assert.match(vipPage, /href="mailto:ike@wearevigil\.global\?subject=Corporate%20Pass%20Invoice%20Request%20%E2%80%93%20VIGIL%20Summit%202027"/);
+  assert.match(vipPage, /href="#vip-incl">See what's included/);
+  assert.match(vipPage, /id="vipCountdown"/);
+  assert.match(vipPage, /id="timezone"/);
+  assert.equal((vipPage.match(/class="vip-portrait"/g) || []).length, 3);
+  assert.deepEqual([...vipPage.matchAll(/class="vip-portrait"><img src="([^"]+)"/g)].map(match => match[1]), [
+    '/assets/speakers/ike-aigbogun-portrait.webp',
+    '/assets/speakers/bulat-almukhametov-portrait.webp',
+    '/assets/speakers/sarah-powers-portrait.webp'
+  ]);
+  for (const unit of ['vipDays', 'vipHours', 'vipMins', 'vipSecs']) assert.ok(vipPage.includes(`id="${unit}" data-value=""`));
+  assert.match(read('assets/vip-page.js'), /Date\.UTC\(2027, 2, 1, 14, 0, 0\)/);
+  assert.match(read('assets/vip-page.js'), /prefers-reduced-motion: reduce/);
+  const portraitRule = read('assets/vip.css').match(/\.vip-portrait\s*\{([^}]*)\}/)?.[1];
+  assert.ok(portraitRule);
+  assert.match(portraitRule, /aspect-ratio: 4 \/ 5/);
+  assert.doesNotMatch(portraitRule, /clip-path/);
+  assert.equal((vipPage.match(/class="disclosure"/g) || []).length, 4);
+  assert.doesNotMatch(vipPage, /class="(?:devnote|sec-tag|ph)"|\[[^\]]+\]|href="#(?:privacy|terms|conduct)"/);
+  for (const match of vipPage.matchAll(/(?:src|href)="(\/assets\/[^"?#]+)"/g))
+    assert.ok(fs.existsSync(path.join(root, match[1].slice(1))), match[1]);
 });
 check('speaker directory has combined day and pillar filters and only a built profile link', () => {
   assert.match(pages.speakers, /id="speakerDay"/);
@@ -55,6 +93,9 @@ check('speaker directory has combined day and pillar filters and only a built pr
   assert.match(pages.speakers, /class="section band host-feature"/);
   assert.match(pages.speakers, /id="speakerTbaGrid"/);
   assert.match(pages.speakers, /href="\/assets\/speakers\.css"/);
+  assert.match(pages.speakers, /<main id="main">\s*<section class="section band host-feature"/);
+  assert.match(pages.speakers, /<h1 id="hostTitle">Ike/);
+  assert.doesNotMatch(pages.speakers, /<section class="hero"|speakerTeaser|hero-teaser|speakers-hero\.js/);
   const script = read('assets/speakers-page.js');
   assert.deepEqual([...script.matchAll(/\{ name:'([^']+)', file:/g)].map(match => match[1]),
     ['Ike Aigbogun', 'Bulat Almukhametov', 'Sarah Power', 'Funmi Adegbola', 'Isaac Ochulor',
@@ -127,6 +168,8 @@ check('Home is first in desktop and mobile menus on every public route', () => {
   for (const html of [read('index.html'), ...Object.values(pages), read('faq/index.html'), read('speakers/ike-aigbogun/index.html')]) {
     assert.match(html, /<ul class="menu">\s*<li><a href="\/">Home<\/a><\/li>/);
     assert.match(html, /<nav class="mobile-menu"[^>]*>\s*<a[^>]*href="\/"[^>]*>Home/);
+    assert.match(html, /<li><a href="\/vip\/">VIP<\/a><\/li>\s*<\/ul>\s*<\/nav>/);
+    assert.match(html, /<a[^>]*href="\/vip\/"[^>]*>VIP(?: <span class="tri"><\/span>)?<\/a>\s*<a class="btn btn-primary"/);
   }
 });
 check('Ike profile has real assets, canonical sharing metadata and approved biography', () => {
@@ -142,7 +185,8 @@ check('Ike profile has real assets, canonical sharing metadata and approved biog
   assert.match(html, /rel="canonical" href="https:\/\/vigil-website-beige\.vercel\.app\/speakers\/ike-aigbogun\/"/);
   assert.match(html, /property="og:image" content="https:\/\/vigil-website-beige\.vercel\.app\/assets\/speaker-cards\/ike-aigbogun-og\.png"/);
   assert.match(html, /data-copy-profile="https:\/\/vigil-website-beige\.vercel\.app\/speakers\/ike-aigbogun\/"/);
-  assert.match(html, /download="Ike-Aigbogun-VIGIL-Summit-2027\.png"/);
+  assert.match(html, /<button class="btn btn-primary" type="button" disabled[^>]*>Connect on Community<\/button>/);
+  assert.doesNotMatch(html, /Download card|download="Ike-Aigbogun-VIGIL-Summit-2027\.png"/);
   assert.match(html, /Digital Skills: Design, Build, Automate, Analyse/);
   assert.match(html, /data-calendar-google/);
   assert.match(html, /data-calendar-ics/);

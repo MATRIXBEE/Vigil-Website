@@ -30,7 +30,7 @@ check('Event metadata parses and each offer uses its correct destination', () =>
   assert.equal(event.endDate, '2027-03-05T17:00:00Z');
   assert.deepEqual(event.offers.map(o => o.url), [official, paid.vip, paid.vipplus, paid.corporate]);
 });
-check('free and paid pass anchors use their exact distinct destinations', () => {
+check('free, VIP sales page and other paid pass anchors use their exact destinations', () => {
   const tags = [...html.matchAll(/<a\b[^>]*data-register="([^"]+)"[^>]*>/g)];
   assert.equal(tags.length, 15); // Thirteen static links (incl. Heartbeat schedule), two timeline alternatives.
   const kinds = new Set();
@@ -61,15 +61,23 @@ check('every listed speaker has a colour 4:5 portrait file', () => {
   assert.equal(files.length, 10);
   files.forEach(f => assert.ok(fs.existsSync(path.join(root, 'assets/speakers', f + '-portrait.webp')), f));
 });
-check('exact supplied hero source is referenced', () => assert.match(html, /src="assets\/images\/vigil-hero-team\.png"/));
+check('homepage hero uses the teaser with both formats and a poster', () => {
+  assert.match(html, /<video id="heroTeaser" muted loop playsinline[^>]*poster="\/assets\/hero-teaser-poster\.jpg"/);
+  assert.match(html, /<source src="\/assets\/hero-teaser\.webm" type="video\/webm"><source src="\/assets\/hero-teaser\.mp4" type="video\/mp4">/);
+  assert.match(html, /id="heroTeaserToggle"[^>]*aria-controls="heroTeaser"/);
+  assert.doesNotMatch(html, /heroVisual|hero-visual|src="assets\/images\/vigil-hero-team\.png"/);
+  for (const file of ['hero-teaser.webm', 'hero-teaser.mp4', 'hero-teaser-poster.jpg', 'home-hero-video.js'])
+    assert.ok(fs.existsSync(path.join(root, 'assets', file)), file);
+});
 check('static IDs are unique', () => {
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]).filter(id => !id.includes("'"));
   assert.equal(new Set(ids).size, ids.length);
 });
 check('corporate attendee space is intentionally empty and separate from sponsors', () => {
-  const company = slice('<div class="partners-row reveal">', '</section>');
+  const company = slice('<div class="partners-row reveal" hidden>', '</section>');
   assert.match(company, /In Good Company/);
   assert.doesNotMatch(company, /<img|marquee/);
+  assert.match(html, /\[hidden\]\{display:none!important\}/);
   assert.match(html, /<div class="category-sponsors reveal d1"/);
   assert.match(html, /<div class="pt-logos">/);
 });

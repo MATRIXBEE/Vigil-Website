@@ -125,6 +125,7 @@ check('countdown units are DAYS, HOURS, MINS, SECS', () => {
 check('calendar actions are Google Calendar and Microsoft Outlook only', () => {
   const a = slice('<div class="atc">', '</div>');
   assert.match(a, /Google Calendar<\/a>/); assert.match(a, /Microsoft Outlook<\/button>/);
+  assert.match(html, /<h3 class="strip-label atc-label">Add to Calendar<\/h3>\s*<div class="atc">/);
   assert.doesNotMatch(html, /Apple Calendar|Apple\/Outlook/);
 });
 
@@ -215,7 +216,7 @@ check('Corporate pass has JOIN NOW and Request an Invoice without a form', () =>
 
 /* ---------- Corporate attendees and sponsors ---------- */
 check('In Good Company holds no unconfirmed attendee logos or carousel', () => {
-  const company = slice('<div class="partners-row reveal">', '</section>');
+  const company = slice('<div class="partners-row reveal" hidden>', '</section>');
   assert.match(company, /<h2 id="companyTitle">In Good Company<\/h2>/);
   assert.match(company, /Corporate attendee logos will appear here once confirmed/);
   assert.doesNotMatch(company, /<img|marquee|Unilever|Cority|Morrisons|sponsors\//i);

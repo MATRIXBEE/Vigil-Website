@@ -56,6 +56,9 @@ async def main():
                     check(prefix + ' active nav', await page.locator('nav[aria-label="Main"] [aria-current="page"]').count() == (0 if route == 'faq' else 1))
                     check(prefix + ' Home first', await page.locator('nav[aria-label="Main"] a').first.inner_text() == 'Home'
                           and await page.locator('nav[aria-label="Main"] a').first.get_attribute('href') == '/')
+                    expected_menu = ['/', '/agenda/', '/speakers/', 'https://checkpoint.wearevigil.global/?utm_source=site&utm_medium=nav&utm_campaign=summit2027', '/partners/', '/about/', '/vip/']
+                    check(prefix + ' desktop navigation routes', await page.locator('nav[aria-label="Main"] a').evaluate_all('(links) => links.map(link => link.getAttribute("href"))') == expected_menu)
+                    check(prefix + ' mobile navigation routes', await page.locator('#mobileMenu > a:not(.btn)').evaluate_all('(links) => links.map(link => link.getAttribute("href"))') == expected_menu)
                     check(prefix + ' local assets', await page.evaluate("""async () => {
                       const images = [...document.images]; images.forEach(img => img.loading = 'eager');
                       await Promise.all(images.map(img => img.decode().catch(() => null)));
@@ -95,6 +98,10 @@ async def main():
                             await page.reload(wait_until='domcontentloaded')
                             check('agenda refresh hash', await page.locator('#agendaPanel h2').inner_text() == 'Evidence in Practice')
                     elif route == 'speakers':
+                        check(prefix + ' host starts page below fixed header', await page.evaluate("""() => {
+                          const host=document.querySelector('main > .host-feature');
+                          return !!host && !document.querySelector('main > .hero') && host.getBoundingClientRect().top >= document.querySelector('.nav').getBoundingClientRect().bottom - 1;
+                        }"""))
                         host = await page.evaluate("""() => {
                           const image = document.querySelector('.host-feature .portrait');
                           const photo = image.getBoundingClientRect();
@@ -165,9 +172,8 @@ async def main():
                         check(prefix + ' exact LinkedIn share target', 'url=https%3A%2F%2Fvigil-website-beige.vercel.app%2Fspeakers%2Fike-aigbogun%2F' in await page.locator('a:has-text("Share on LinkedIn")').get_attribute('href'))
                         check(prefix + ' local time', 'Your local time:' in await page.locator('[data-local-window]').first.inner_text())
                         check(prefix + ' summit Google calendar', 'RRULE' in await page.locator('[data-calendar-google]').get_attribute('href'))
-                        async with page.expect_download() as download:
-                            await page.locator('a[download]').click()
-                        check(prefix + ' card download', (await download.value).suggested_filename == 'Ike-Aigbogun-VIGIL-Summit-2027.png')
+                        check(prefix + ' Community CTA awaits verified destination', await page.locator('button:has-text("Connect on Community")').is_disabled()
+                              and await page.locator('a[download]').count() == 0)
                         check(prefix + ' real breadcrumb', await page.locator('.breadcrumb a').count() == 2)
                         if width == 1440:
                             await context.grant_permissions(['clipboard-read', 'clipboard-write'], origin=base)
@@ -202,7 +208,7 @@ async def main():
             check('thank-you Free upgrade', await page.locator('#vigilThanksUpgrade').is_visible())
             await page.screenshot(path=str(SHOTS / 'thank-you-390.png'))
             await page.keyboard.press('Shift+Tab')
-            check('thank-you focus trapped', await page.evaluate('document.activeElement.href?.includes("code=GC647E") === true'))
+            check('thank-you focus trapped', await page.evaluate('document.activeElement.href === "https://summit.wearevigil.global/invitation?code=GC647E"'))
             await page.locator('#vigilBadgeName').fill('Test Attendee')
             async with page.expect_download() as download:
                 await page.locator('#vigilBadgeDownload').click()

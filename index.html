@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<script src="assets/home-hero-video.js" defer></script>
 
 <!-- Event structured data (prices and dates confirmed in the Developer Context Brief) -->
 <script type="application/ld+json">
@@ -165,8 +166,8 @@ section{position:relative;padding:var(--sec) 0}
    ========================================================================= */
 .nav{background:rgba(2,9,15,.92);border-bottom-color:var(--line)}
 .nav .wrap{max-width:1600px}
-.hero{padding:var(--nav-h) 0 0;min-height:0;overflow:hidden;isolation:isolate;background:var(--night)}
-.hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;min-height:clamp(560px,calc(100svh - var(--nav-h)),720px);max-width:1600px}
+.hero{position:relative;margin-top:var(--nav-h);padding-top:calc(var(--sec) - 64px);min-height:0;overflow:hidden;isolation:isolate;background:var(--night)}
+.hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;min-height:clamp(560px,calc(100svh - var(--nav-h)),720px);max-width:1600px}
 .hero-copy{position:relative;z-index:2;padding:clamp(48px,5vw,80px) 0;max-width:760px}
 .hero .label{font-size:clamp(12px,1vw,15px)}
 .hero h1{font-size:clamp(52px,5.8vw,92px);line-height:1.03;letter-spacing:-.035em;margin-top:28px}
@@ -178,16 +179,15 @@ section{position:relative;padding:var(--sec) 0}
 .ui-icon{width:27px;height:27px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .hero .cta-row{display:flex;flex-wrap:wrap;gap:16px;margin-top:36px}
 .hero .cta-row .btn{min-height:56px;padding:0 28px}
-.hero-visual{position:relative;align-self:end;min-width:0;aspect-ratio:904/797;overflow:hidden}
-/* Supplied artwork includes a header and copy. Show its photographic region only;
-   retain the exact source file and preserve every face already present in it. */
-.hero-visual img{position:absolute;right:0;bottom:0;width:196.24%;max-width:none;height:111.3%;object-fit:cover;object-position:right bottom;display:block}
-.hero-visual::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--night),transparent 10%),linear-gradient(180deg,var(--night),transparent 12%);pointer-events:none}
-.hero-art{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 85% 65%,rgba(0,184,158,.08),transparent 65%)}
+.hero-media{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.hero-media video{display:block;width:100%;height:100%;object-fit:cover;object-position:62% center;background:var(--deep)}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(2,9,15,.96) 0%,rgba(2,9,15,.88) 38%,rgba(2,9,15,.56) 68%,rgba(2,9,15,.22) 100%),linear-gradient(0deg,rgba(2,9,15,.5),transparent 40%)}
+.hero-video-toggle{position:absolute;right:var(--gutter);bottom:20px;z-index:3;padding:8px 12px;border:1px solid rgba(255,255,255,.5);border-radius:var(--r);background:rgba(2,9,15,.78);color:var(--white);font-size:12px;font-weight:500;cursor:pointer}
+.hero-video-toggle:hover,.hero-video-toggle:focus-visible{border-color:var(--teal)}
 @media (max-width:1100px){.hero-grid{min-height:620px}.hero h1{font-size:clamp(48px,6vw,70px)}.hero-meta{gap:12px;font-size:13px}.hero-meta li+li{padding-left:12px}.hero .cta-row .btn{padding:0 20px}}
 @media (max-width:800px){
- .hero-grid{grid-template-columns:1fr;min-height:0}.hero-copy{padding:48px 0 36px;max-width:640px}.hero h1{font-size:clamp(46px,8.4vw,68px)}
- .hero-visual{min-height:0;aspect-ratio:904/797;margin:0 calc(-1 * var(--gutter));width:calc(100% + 2 * var(--gutter));max-width:640px;justify-self:center}
+ .hero{padding-top:calc(var(--sec) - 28px)}.hero-grid{min-height:clamp(560px,calc(100svh - var(--nav-h)),720px)}.hero-copy{padding:48px 0 72px;max-width:640px}.hero h1{font-size:clamp(46px,8.4vw,68px)}
+ .hero-media video{object-position:68% center}.hero::before{background:linear-gradient(90deg,rgba(2,9,15,.92),rgba(2,9,15,.68)),linear-gradient(0deg,rgba(2,9,15,.56),transparent 50%)}
 }
 @media (max-width:520px){.hero .cta-row .btn{flex:1 1 100%}.hero-meta{gap:12px 18px}.hero-meta li+li{border:0;padding-left:0}.hero .descriptor{font-size:19px}.hero h1{font-size:clamp(43px,10vw,54px)}}
 
@@ -213,7 +213,7 @@ section{position:relative;padding:var(--sec) 0}
 .yours{margin-top:12px;display:grid;gap:10px}.yours-out{font-size:12px;line-height:1.6}.yours-out b{font-weight:500;color:var(--teal)}
 .select-wrap{position:relative}.select-wrap select{width:100%;background:var(--night);border:1px solid var(--line-2);border-radius:var(--r);padding:10px;font-size:12px;cursor:pointer}
 .count-area{container-type:inline-size}
-.atc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px}.atc .btn{min-width:0;padding:0 10px;font-size:clamp(10px,3.3cqw,13px);min-height:46px;gap:7px}.atc .ui-icon{width:18px;height:18px}
+.atc-label{margin:24px 0 10px}.atc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:0}.atc .btn{min-width:0;padding:0 10px;font-size:clamp(10px,3.3cqw,13px);min-height:46px;gap:7px}.atc .ui-icon{width:18px;height:18px}
 .count-live{margin-top:16px;font-weight:500;color:var(--teal);font-size:14px}
 @media (max-width:1180px){
  .event-grid{grid-template-columns:1fr 1fr;row-gap:36px}.event-area{padding:0 28px}.event-area:nth-child(odd){border-left:0;padding-left:0}.event-area:nth-child(even){padding-right:0}
@@ -633,7 +633,7 @@ footer ul a:hover{color:var(--teal)}
   html{scroll-behavior:auto}
   *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;transition-delay:0s!important}
   .js .reveal{opacity:1;transform:none}
-  .js .hero-art .streak,.js .tl-stage .wedge{clip-path:none}
+  .js .tl-stage .wedge{clip-path:none}
   .js .tl-stage .day-node{opacity:1}
   .js .bars:not(.in) .fill{width:var(--w)}
   .js .reveal .su::after{transform:scaleX(1)}
@@ -671,11 +671,12 @@ footer ul a:hover{color:var(--teal)}
     <nav aria-label="Main">
       <ul class="menu">
         <li><a href="/">Home</a></li>
-        <li><a href="#days" data-spy="days">Agenda</a></li>
-        <li><a href="#speakers" data-spy="speakers">Speakers</a></li>
-        <li><a href="#check" data-spy="check">Checkpoint</a></li>
-        <li><a href="#partners" data-spy="partners">Partners</a></li>
-        <li><a href="#host" data-spy="host">About</a></li>
+        <li><a href="/agenda/">Agenda</a></li>
+        <li><a href="/speakers/">Speakers</a></li>
+        <li><a href="https://checkpoint.wearevigil.global/?utm_source=site&amp;utm_medium=nav&amp;utm_campaign=summit2027" target="_blank" rel="noopener">Checkpoint</a></li>
+        <li><a href="/partners/">Partners</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/vip/">VIP</a></li>
       </ul>
     </nav>
     <div class="nav-right">
@@ -686,11 +687,12 @@ footer ul a:hover{color:var(--teal)}
 </header>
 <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile">
   <a class="m" href="/">Home <span class="tri"></span></a>
-  <a class="m" href="#days">Agenda <span class="tri"></span></a>
-  <a class="m" href="#speakers">Speakers <span class="tri"></span></a>
-  <a class="m" href="#check">Checkpoint <span class="tri"></span></a>
-  <a class="m" href="#partners">Partners <span class="tri"></span></a>
-  <a class="m" href="#host">About <span class="tri"></span></a>
+  <a class="m" href="/agenda/">Agenda <span class="tri"></span></a>
+  <a class="m" href="/speakers/">Speakers <span class="tri"></span></a>
+  <a class="m" href="https://checkpoint.wearevigil.global/?utm_source=site&amp;utm_medium=nav&amp;utm_campaign=summit2027" target="_blank" rel="noopener">Checkpoint <span class="tri"></span></a>
+  <a class="m" href="/partners/">Partners <span class="tri"></span></a>
+  <a class="m" href="/about/">About <span class="tri"></span></a>
+  <a class="m" href="/vip/">VIP <span class="tri"></span></a>
   <a class="btn btn-primary" data-register="free" href="https://summit.wearevigil.global/p/register">Register free</a>
   <p class="fine">1–5 March 2027 · 2:00–5:00pm GMT</p>
 </nav>
@@ -701,7 +703,7 @@ footer ul a:hover{color:var(--teal)}
      01 HERO · Summit version (swappable slot: replace with the Report-led hero from April)
      ===================================================================== -->
 <section class="hero reveal" id="top" data-hero="summit" aria-labelledby="heroTitle">
-  <div class="hero-art" aria-hidden="true"></div>
+  <div class="hero-media" aria-hidden="true"><video id="heroTeaser" muted loop playsinline preload="metadata" poster="/assets/hero-teaser-poster.jpg"><source src="/assets/hero-teaser.webm" type="video/webm"><source src="/assets/hero-teaser.mp4" type="video/mp4">Your browser does not support video playback.</video></div>
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <p class="label"><span class="tri" aria-hidden="true"></span>VIGIL Summit 2027</p>
@@ -717,10 +719,8 @@ footer ul a:hover{color:var(--teal)}
         <a class="btn btn-ghost" data-register="vip" href="https://summit.wearevigil.global/invitation?code=GC647E">Get your VIP pass</a>
       </div>
     </div>
-    <div class="hero-visual" id="heroVisual">
-      <img src="assets/images/vigil-hero-team.png" alt="Safety professionals wearing hard hats, protective eyewear and high-visibility clothing in an industrial factory" width="1774" height="887" fetchpriority="high" decoding="async">
-    </div>
   </div>
+  <button class="hero-video-toggle" id="heroTeaserToggle" type="button" aria-controls="heroTeaser" aria-pressed="false">Play video</button>
 </section>
 
 <section class="event-strip" id="event" aria-labelledby="eventTitle">
@@ -776,6 +776,7 @@ footer ul a:hover{color:var(--teal)}
         <span class="sr-only" id="cdSr" aria-live="polite" aria-atomic="true"></span>
       </div>
       <p class="count-live" id="countLive" role="status" hidden></p>
+      <h3 class="strip-label atc-label">Add to Calendar</h3>
       <div class="atc">
         <a class="btn btn-primary" id="atcGoogle" href="https://calendar.google.com/" target="_blank" rel="noopener"><svg class="ui-icon" viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="5" width="22" height="20" rx="2"/><path d="M8 2v6M20 2v6M3 11h22"/></svg>Google Calendar</a>
         <button class="btn btn-ghost" id="atcIcs" type="button" aria-label="Microsoft Outlook: download a calendar file with all five summit days"><svg class="ui-icon" viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="5" width="22" height="20" rx="2"/><path d="M8 2v6M20 2v6M3 11h22"/></svg>Microsoft Outlook</button>
@@ -795,7 +796,7 @@ footer ul a:hover{color:var(--teal)}
       <div class="stat reveal d2"><span class="num" data-count="4">4</span><span class="what">days free to attend live</span><span class="src">Days 1–4 · Day 5, Blueprint Day, for VIP pass holders</span></div>
       <div class="stat stat-format reveal d3"><span class="num">Live</span><span class="what">online, wherever you are</span><span class="src">Streamed via Zoom and Heartbeat · VIGIL Summit 2027</span></div>
     </div>
-    <div class="partners-row reveal">
+    <div class="partners-row reveal" hidden>
       <div class="partners-head"><h2 id="companyTitle">In Good Company</h2></div>
       <div class="company-placeholder" aria-label="Corporate attendee logos pending confirmation">
         <span class="tri" aria-hidden="true"></span>
@@ -1177,7 +1178,7 @@ footer ul a:hover{color:var(--teal)}
     });
   });
 
-  /* ---------- Nav: solid on scroll, mobile menu, scroll-spy ---------- */
+  /* ---------- Nav: solid on scroll and mobile menu ---------- */
   var nav = $('#nav'), burger = $('#burger'), mm = $('#mobileMenu');
   function onScroll() { nav.classList.toggle('solid', window.scrollY > 24); }
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
@@ -1201,16 +1202,6 @@ footer ul a:hover{color:var(--teal)}
     }
   });
   window.addEventListener('resize', function () { if (window.innerWidth > 960 && mm.classList.contains('open')) setMenu(false); });
-
-  var spyLinks = $$('.menu a[data-spy]');
-  if ('IntersectionObserver' in window) {
-    var spy = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (e.isIntersecting) spyLinks.forEach(function (a) { a.classList.toggle('active', a.dataset.spy === e.target.id); });
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    spyLinks.forEach(function (a) { var t = document.getElementById(a.dataset.spy); if (t) spy.observe(t); });
-  }
 
   /* ---------- Time zones ---------- */
   var tzSel = $('#tzSelect');

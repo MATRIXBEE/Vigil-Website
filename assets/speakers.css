@@ -21,6 +21,10 @@ body[data-page="speakers"] .speaker-card .vframe img {
 body[data-page="speakers"] .host-feature {
   padding: 48px 0;
 }
+body[data-page="speakers"] .host-feature h1 {
+  font-size: clamp(34px, 4vw, 56px);
+  margin-top: 16px;
+}
 body[data-page="speakers"] .host-feature .host-panel {
   grid-template-columns: 240px minmax(0, 1fr);
   gap: 32px;
