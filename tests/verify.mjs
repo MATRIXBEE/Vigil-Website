@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 // browser interaction and visual results are recorded separately in VALIDATION.md.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const official = 'https://summit.wearevigil.global/p/register';
+const official = 'https://wearevigil.global/register';
 const paid = {
   vip: 'https://summit.wearevigil.global/invitation?code=GC647E',
   vipplus: 'https://summit.wearevigil.global/invitation?code=683CEE',

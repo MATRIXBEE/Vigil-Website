@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 // Dependency-free: run with `node tests/content.mjs` after `node tests/verify.mjs`.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const official = 'https://summit.wearevigil.global/p/register';
+const official = 'https://wearevigil.global/register';
 const destinations = {
   free: official,
   heartbeat: official,
@@ -105,7 +105,7 @@ check('panel renderer shows outcome, collapsed Days 1–4 schedule and Day 5 roo
 });
 
 check('agenda link uses verified Heartbeat registration and day times stay GMT', () => {
-  assert.match(html, /data-register="heartbeat" href="https:\/\/summit\.wearevigil\.global\/p\/register">Join Heartbeat for the full schedule/);
+  assert.match(html, /data-register="heartbeat" href="https:\/\/wearevigil\.global\/register">Join Heartbeat for the full schedule/);
   assert.match(slice('  function renderTz()', '  tzSel.addEventListener'), /slot\(\+el\.getAttribute\('data-slot'\), 'Europe\/London'\)/);
 });
 
@@ -290,7 +290,7 @@ check('FAQ links: Heartbeat → registration, Checkpoint → existing destinatio
 
 /* ---------- Site-wide ---------- */
 check('free registration stays unchanged and paid links use distinct invitations', () => {
-  assert.doesNotMatch(html, /href="https?:\/\/(www\.)?wearevigil\.global\/register/);
+  assert.doesNotMatch(html, /href="https:\/\/summit\.wearevigil\.global\/p\/register/);
   [...html.matchAll(/<a\b[^>]*data-register="([^"]+)"[^>]*>/g)].forEach(([tag, kind]) => {
     assert.ok(Object.hasOwn(destinations, kind), kind);
     assert.equal(tag.match(/href="([^"]+)"/)[1], destinations[kind]);

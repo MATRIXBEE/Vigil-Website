@@ -12,7 +12,7 @@ import os
 from urllib.parse import urljoin
 URL = os.environ.get('VIGIL_URL', 'http://127.0.0.1:5501/index.html')
 OUT = os.environ.get('VIGIL_SHOTS', 'browser-shots'); os.makedirs(OUT, exist_ok=True)
-REG = 'https://summit.wearevigil.global/p/register'
+REG = 'https://wearevigil.global/register'
 DESTINATIONS = {
     'free': REG,
     'heartbeat': REG,

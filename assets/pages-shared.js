@@ -20,7 +20,7 @@
   }
 
   const title = 'VIGIL Summit 2027';
-  const description = 'The global summit for evidence-led safety leaders. Live online, 1–5 March 2027, 2:00–5:00pm GMT. Days 1–4 free; Day 5, Blueprint Day, for VIP pass holders. Register once and join on Heartbeat: https://summit.wearevigil.global/p/register';
+  const description = 'The global summit for evidence-led safety leaders. Live online, 1–5 March 2027, 2:00–5:00pm GMT. Days 1–4 free; Day 5, Blueprint Day, for VIP pass holders. Register once and join on Heartbeat: https://wearevigil.global/register';
   const googleUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
     '&text=' + encodeURIComponent(title) +
     '&dates=20270301T140000Z/20270301T170000Z' +
@@ -46,7 +46,7 @@
       'BEGIN:VEVENT', 'UID:vigil-summit-2027@wearevigil.global', 'DTSTAMP:' + stamp,
       'DTSTART:20270301T140000Z', 'DTEND:20270301T170000Z', 'RRULE:FREQ=DAILY;COUNT=5',
       'SUMMARY:' + escapeIcs(title), 'DESCRIPTION:' + escapeIcs(description),
-      'LOCATION:' + escapeIcs('Online (Zoom and Heartbeat)'), 'URL:https://summit.wearevigil.global/p/register',
+      'LOCATION:' + escapeIcs('Online (Zoom and Heartbeat)'), 'URL:https://wearevigil.global/register',
       'BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', 'DESCRIPTION:VIGIL Summit starts in 30 minutes',
       'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
     const url = URL.createObjectURL(new Blob([lines.map(foldLine).join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' }));

@@ -8,7 +8,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 const routes = ['agenda', 'speakers', 'about', 'partners'];
 const pages = Object.fromEntries(routes.map(route => [route, read(`${route}/index.html`)]));
-const free = 'https://summit.wearevigil.global/p/register';
+const free = 'https://wearevigil.global/register';
 const vip = 'https://summit.wearevigil.global/invitation?code=GC647E';
 const vipPlus = 'https://summit.wearevigil.global/invitation?code=683CEE';
 const corporate = 'https://summit.wearevigil.global/invitation?code=C7GA72';
@@ -238,7 +238,7 @@ check('standalone FAQ groups preserve approved facts and working routes', () => 
   for (const label of ['Attending the Summit', 'Passes and teams', 'Platform and participation']) assert.ok(html.includes(label));
   assert.match(html, /48-hour access to session recordings/);
   assert.match(html, /Data &amp; Evidence, Digital Tools &amp; Systems, and AI &amp; Automation/);
-  assert.match(html, /href="https:\/\/summit\.wearevigil\.global\/p\/register"/);
+  assert.match(html, /href="https:\/\/wearevigil\.global\/register"/);
   assert.match(html, /href="\/partners\/"/);
 });
 check('thank-you component remains detached from public pages and URL triggers', () => {
