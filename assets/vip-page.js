@@ -1,5 +1,45 @@
 (function () {
   'use strict';
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const faces = document.querySelector('#vipFaces');
+  if (faces) {
+    const previous = document.querySelector('#vipFacesPrev');
+    const next = document.querySelector('#vipFacesNext');
+    const pause = document.querySelector('#vipFacesPause');
+    const step = () => faces.querySelector('.vip-portrait').getBoundingClientRect().width + 12;
+    const scrollBehavior = () => prefersReducedMotion.matches ? 'instant' : 'smooth';
+    let paused = prefersReducedMotion.matches;
+    let rotationTimer = null;
+    const update = () => {
+      previous.disabled = faces.scrollLeft <= 2;
+      next.disabled = faces.scrollLeft >= faces.scrollWidth - faces.clientWidth - 2;
+    };
+    const setPaused = value => {
+      paused = value;
+      pause.textContent = paused ? 'Play' : 'Pause';
+      pause.setAttribute('aria-label', paused ? 'Play speaker rotation' : 'Pause speaker rotation');
+      pause.setAttribute('aria-pressed', String(paused));
+      clearInterval(rotationTimer);
+      rotationTimer = null;
+      if (!paused) rotationTimer = setInterval(() => {
+        const max = faces.scrollWidth - faces.clientWidth;
+        const cardStep = step();
+        const nextLeft = faces.scrollLeft >= max - 2 ? 0 : Math.min(max, (Math.round(faces.scrollLeft / cardStep) + 1) * cardStep);
+        faces.scrollTo({ left: nextLeft, behavior: scrollBehavior() });
+      }, 4000);
+    };
+    previous.addEventListener('click', () => { setPaused(true); faces.scrollBy({ left: -step(), behavior: scrollBehavior() }); });
+    next.addEventListener('click', () => { setPaused(true); faces.scrollBy({ left: step(), behavior: scrollBehavior() }); });
+    pause.addEventListener('click', () => setPaused(!paused));
+    faces.addEventListener('pointerdown', () => setPaused(true));
+    faces.addEventListener('keydown', () => setPaused(true));
+    prefersReducedMotion.addEventListener('change', event => { if (event.matches) setPaused(true); });
+    window.addEventListener('pagehide', () => clearInterval(rotationTimer));
+    faces.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+    setPaused(paused);
+  }
   const countdown = document.querySelector('#vipCountdown');
   if (!countdown) return;
 
@@ -13,7 +53,7 @@
     s: document.querySelector('#vipSecs')
   };
   const sr = document.querySelector('#vipCountdownSr');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reducedMotion = prefersReducedMotion;
   const pad = value => String(value).padStart(2, '0');
   let timer = null;
   let lastSr = '';

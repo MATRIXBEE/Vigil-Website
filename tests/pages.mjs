@@ -66,18 +66,21 @@ check('VIP sales route has its own direct checkout actions and working local ass
   assert.match(vipPage, /href="#vip-incl">See what's included/);
   assert.match(vipPage, /id="vipCountdown"/);
   assert.match(vipPage, /id="timezone"/);
-  assert.equal((vipPage.match(/class="vip-portrait"/g) || []).length, 3);
+  assert.equal((vipPage.match(/class="vip-portrait"/g) || []).length, 5);
   assert.deepEqual([...vipPage.matchAll(/class="vip-portrait"><img src="([^"]+)"/g)].map(match => match[1]), [
-    '/assets/speakers/ike-aigbogun-portrait.webp',
     '/assets/speakers/bulat-almukhametov-portrait.webp',
-    '/assets/speakers/sarah-powers-portrait.webp'
+    '/assets/speakers/claudia-soares-portrait.webp',
+    '/assets/speakers/zoe-borde-portrait.webp',
+    '/assets/speakers/supriya-naidu-portrait.webp',
+    '/assets/speakers/ike-aigbogun-portrait.webp'
   ]);
   for (const unit of ['vipDays', 'vipHours', 'vipMins', 'vipSecs']) assert.ok(vipPage.includes(`id="${unit}" data-value=""`));
   assert.match(read('assets/vip-page.js'), /Date\.UTC\(2027, 2, 1, 14, 0, 0\)/);
   assert.match(read('assets/vip-page.js'), /prefers-reduced-motion: reduce/);
-  const portraitRule = read('assets/vip.css').match(/\.vip-portrait\s*\{([^}]*)\}/)?.[1];
+  const portraitRule = read('assets/vip.css').match(/\.vip-portrait img\s*\{([^}]*)\}/)?.[1];
   assert.ok(portraitRule);
   assert.match(portraitRule, /aspect-ratio: 4 \/ 5/);
+  assert.match(vipPage, /id="vipFacesPause"[^>]*aria-label="Pause speaker rotation"/);
   assert.doesNotMatch(portraitRule, /clip-path/);
   assert.equal((vipPage.match(/class="disclosure"/g) || []).length, 4);
   assert.doesNotMatch(vipPage, /class="(?:devnote|sec-tag|ph)"|\[[^\]]+\]|href="#(?:privacy|terms|conduct)"/);
