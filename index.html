@@ -19,6 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
 <script src="assets/home-hero-video.js" defer></script>
+<script src="assets/vip-pricing.js" defer></script>
 
 <!-- Event structured data (prices and dates confirmed in the Developer Context Brief) -->
 <script type="application/ld+json">
@@ -35,7 +36,7 @@
   "organizer": { "@type": "Organization", "name": "VIGIL", "url": "https://wearevigil.global/", "email": "ike@wearevigil.global" },
   "offers": [
     { "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "url": "https://summit.wearevigil.global/p/register" },
-    { "@type": "Offer", "name": "VIP", "price": "197", "priceCurrency": "USD", "url": "https://summit.wearevigil.global/invitation?code=GC647E" },
+    { "@type": "Offer", "name": "VIP Early Bird", "price": "147", "priceCurrency": "USD", "url": "https://summit.wearevigil.global/invitation?code=GC647E" },
     { "@type": "Offer", "name": "VIP+", "price": "997", "priceCurrency": "USD", "url": "https://summit.wearevigil.global/invitation?code=683CEE" },
     { "@type": "Offer", "name": "Corporate (up to 5 people)", "price": "3997", "priceCurrency": "USD", "url": "https://summit.wearevigil.global/invitation?code=C7GA72" }
   ]
@@ -166,9 +167,9 @@ section{position:relative;padding:var(--sec) 0}
    ========================================================================= */
 .nav{background:rgba(2,9,15,.92);border-bottom-color:var(--line)}
 .nav .wrap{max-width:1600px}
-.hero{position:relative;margin-top:var(--nav-h);padding-top:calc(var(--sec) - 64px);min-height:0;overflow:hidden;isolation:isolate;background:var(--night)}
+.hero{position:relative;margin-top:var(--nav-h);padding-top:max(0px,calc(var(--sec) - 128px));min-height:0;overflow:hidden;isolation:isolate;background:var(--night)}
 .hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;min-height:clamp(560px,calc(100svh - var(--nav-h)),720px);max-width:1600px}
-.hero-copy{position:relative;z-index:2;padding:clamp(48px,5vw,80px) 0;max-width:760px}
+.hero-copy{position:relative;z-index:2;padding:clamp(48px,5vw,80px) 0;max-width:760px;transform:translateY(-32px)}
 .hero .label{font-size:clamp(12px,1vw,15px)}
 .hero h1{font-size:clamp(52px,5.8vw,92px);line-height:1.03;letter-spacing:-.035em;margin-top:28px}
 .hero h1 .teal{display:block;width:max-content;max-width:100%}
@@ -186,9 +187,10 @@ section{position:relative;padding:var(--sec) 0}
 .hero-video-toggle:hover,.hero-video-toggle:focus-visible{border-color:var(--teal)}
 @media (max-width:1100px){.hero-grid{min-height:620px}.hero h1{font-size:clamp(48px,6vw,70px)}.hero-meta{gap:12px;font-size:13px}.hero-meta li+li{padding-left:12px}.hero .cta-row .btn{padding:0 20px}}
 @media (max-width:800px){
- .hero{padding-top:calc(var(--sec) - 28px)}.hero-grid{min-height:clamp(560px,calc(100svh - var(--nav-h)),720px)}.hero-copy{padding:48px 0 72px;max-width:640px}.hero h1{font-size:clamp(46px,8.4vw,68px)}
+  .hero{padding-top:max(0px,calc(var(--sec) - 52px))}.hero-grid{min-height:clamp(560px,calc(100svh - var(--nav-h)),720px)}.hero-copy{padding:48px 0 72px;max-width:640px;transform:translateY(-12px)}.hero h1{font-size:clamp(46px,8.4vw,68px)}
  .hero-media video{object-position:68% center}.hero::before{background:linear-gradient(90deg,rgba(2,9,15,.92),rgba(2,9,15,.68)),linear-gradient(0deg,rgba(2,9,15,.56),transparent 50%)}
 }
+@media (min-width:521px) and (max-width:800px){.hero-copy{transform:translateY(-48px)}}
 @media (max-width:520px){.hero .cta-row .btn{flex:1 1 100%}.hero-meta{gap:12px 18px}.hero-meta li+li{border:0;padding-left:0}.hero .descriptor{font-size:19px}.hero h1{font-size:clamp(43px,10vw,54px)}}
 
 /* =========================================================================
@@ -449,6 +451,9 @@ section{position:relative;padding:var(--sec) 0}
 .vframe{position:relative;aspect-ratio:4/5;background:var(--deep);overflow:hidden;border-radius:var(--r)}
 .vframe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;transition:opacity .5s var(--ease),transform .8s var(--ease)}
 .spk h3{font-size:19px;font-weight:500;letter-spacing:-.005em;margin-top:22px}
+.spk h3 a{color:inherit;text-decoration:none}.spk h3 a:hover,.spk h3 a:focus-visible{color:var(--teal)}
+.spk .pframe>a{display:block}.spk .portrait-pending{display:grid;place-items:center;border:1px solid var(--line-2)}
+.spk .portrait-pending img{position:static;width:30%;height:auto;object-fit:contain;opacity:.6}
 .spk .role{display:block;font-size:14px;color:var(--mist);margin-top:4px;line-height:1.45}
 .spk h3+.role{margin-top:6px}
 .tba-frame{display:grid;place-items:center;align-content:center;gap:18px;border:1px dashed var(--line-2)}
@@ -490,7 +495,7 @@ section{position:relative;padding:var(--sec) 0}
 /* =========================================================================
    07 PASSES
    ========================================================================= */
-.passes{display:grid;grid-template-columns:repeat(4,1fr);margin-top:clamp(40px,5vw,64px);border:1px solid var(--line-2);border-radius:var(--r);overflow:hidden}
+.passes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:clamp(40px,5vw,64px);border:1px solid var(--line-2);border-radius:var(--r);overflow:hidden}
 .pass{position:relative;display:flex;flex-direction:column;padding:clamp(24px,2.6vw,36px);background:var(--night)}
 .pass+.pass{border-left:1px solid var(--line-2)}
 .pass.feat{background:var(--deep);box-shadow:inset 0 3px 0 var(--teal)}
@@ -510,7 +515,6 @@ section{position:relative;padding:var(--sec) 0}
 .pass-actions .link{justify-self:center;font-size:14px}
 .pass .flag{margin:-12px 0 20px}
 .pass-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;margin-top:22px}
-@media (max-width:1080px){.passes{grid-template-columns:repeat(2,1fr)}.pass:nth-child(3){border-left:0}.pass:nth-child(n+3){border-top:1px solid var(--line-2)}}
 @media (max-width:620px){.passes{grid-template-columns:1fr}.pass+.pass{border-left:0;border-top:1px solid var(--line-2)}}
 
 /* =========================================================================
@@ -553,7 +557,7 @@ section{position:relative;padding:var(--sec) 0}
  .pt-evidence{min-width:0;margin-top:clamp(36px,4vw,52px)}
 .pt-intro>.lead+.lead{margin-top:14px}
  .pt-intro .btn{margin-top:28px}
- .pt-grid>.category-sponsors,.pt-grid>.pt-summit-logos{grid-column:1/-1}
+ .pt-grid>.category-sponsors,.pt-grid>.pt-summit-logos,.pt-grid>.pt-media-logos{grid-column:1/-1}
 .category-sponsors{padding:clamp(26px,3.5vw,42px);border:1px solid var(--teal);border-left:3px solid var(--teal);background:linear-gradient(115deg,rgba(0,210,197,.12),var(--deep) 70%);border-radius:var(--r)}
 .category-sponsors h3,.pt-logos-l h3{font-size:clamp(22px,2.4vw,30px);font-weight:500;line-height:1.2}
 .category-sponsors h3{margin-bottom:24px}
@@ -564,11 +568,14 @@ section{position:relative;padding:var(--sec) 0}
 .pt-logos .plate{height:114px;padding:12px 14px;min-width:0}
 .pt-logos .plate img{display:block;max-height:78px;max-width:100%;width:auto;height:auto;object-fit:contain}
 .pt-logos .plate.tall img{max-height:88px}
+.pt-media-logos .pt-logos .plate:last-child img{max-height:88px}
 .pt-logos-l{margin-bottom:18px}
- @media (max-width:1100px){.pt-grid{grid-template-columns:minmax(0,1fr);gap:clamp(24px,3vw,36px)}.pt-evidence{margin-top:0}.pt-grid>.category-sponsors,.pt-grid>.pt-summit-logos{grid-column:auto}}
+.pt-media-logos{margin-top:12px}
+ @media (max-width:1100px){.pt-grid{grid-template-columns:minmax(0,1fr);gap:clamp(24px,3vw,36px)}.pt-evidence{margin-top:0}.pt-grid>.category-sponsors,.pt-grid>.pt-summit-logos,.pt-grid>.pt-media-logos{grid-column:auto}}
 @media (max-width:1050px){.pt-logos{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:640px){.pt-logos{grid-template-columns:repeat(2,minmax(0,1fr))}.category-logos{grid-template-columns:1fr}.category-logos .plate{height:120px;padding:12px 18px}}
 @media (max-width:420px){.pt-logos .plate{height:104px;padding:12px}.pt-logos .plate img,.pt-logos .plate.tall img{max-height:68px}.exp-list .plate{width:calc((100% - 20px)/2)}}
+@media (max-width:420px){.pt-media-logos .pt-logos .plate:last-child img{max-height:80px}}
 
 /* =========================================================================
    10 FAQ
@@ -953,27 +960,12 @@ footer ul a:hover{color:var(--teal)}
       </article>
       <article class="pass feat">
         <div class="ptop"><h3 class="pname">VIP</h3><span class="access-tag vip">Includes Day 5</span></div>
-        <p class="price">$197</p><p class="cur">USD</p>
+        <p class="price" data-vip-price>Starts at $147</p><p class="cur">USD</p>
+        <p class="fine" data-early-bird>Early Bird pricing ends 31 January 2027</p>
         <p class="per">All five days</p>
         <ul><li><span class="tri"></span>Everything in Free, plus:</li><li><span class="tri"></span>Full access to Day 5, Blueprint Day</li><li><span class="tri"></span>The three Roadmap Labs and two Masterclasses</li><li><span class="tri"></span>Live Zoom rooms</li><li><span class="tri"></span>CPD certificate</li><li><span class="tri"></span>Summit platform access</li><li><span class="tri"></span>Session recordings</li></ul>
         <a class="btn btn-primary" data-register="vip" href="https://summit.wearevigil.global/invitation?code=GC647E">Get your VIP pass</a>
-      </article>
-      <article class="pass">
-        <div class="ptop"><h3 class="pname">VIP+</h3></div>
-        <p class="price">$997</p><p class="cur">USD</p>
-        <p class="per">All five days + clinics</p>
-        <ul><li><span class="tri"></span>Everything in VIP, plus:</li><li><span class="tri"></span>Post-summit four-week Digital Sprint implementation clinics</li></ul>
-        <a class="btn btn-ghost" data-register="vipplus" href="https://summit.wearevigil.global/invitation?code=683CEE">Get VIP+</a>
-      </article>
-      <article class="pass">
-        <div class="ptop"><h3 class="pname">Corporate</h3></div>
-        <p class="price"><small>from</small>$3,997</p><p class="cur">USD</p>
-        <p class="per">Up to 5 people</p>
-        <ul><li><span class="tri"></span>Everything in VIP+, for up to 5 people</li><li><span class="tri"></span>Corporate team access</li><li><span class="tri"></span>A CPD certificate for each person</li></ul>
-        <div class="pass-actions">
-          <a class="btn btn-primary" data-register="corporate" href="https://summit.wearevigil.global/invitation?code=C7GA72">JOIN NOW</a>
-          <a class="link" href="mailto:ike@wearevigil.global?subject=Corporate%20Pass%20Invoice%20Request%20%E2%80%93%20VIGIL%20Summit%202027">Request an Invoice</a>
-        </div>
+        <a class="link" href="/vip/" style="align-self:center;margin-top:16px">Learn more about VIP</a>
       </article>
     </div>
     <div class="pass-foot">
@@ -1047,10 +1039,17 @@ footer ul a:hover{color:var(--teal)}
         <div class="plate tall"><img src="assets/sponsors/hsz-solutions.webp" alt="HSZ Solutions logo" loading="lazy" width="938" height="850"></div>
         <div class="plate"><img src="assets/sponsors/korviaone.webp" alt="KorviaOne logo" loading="lazy" width="1200" height="214"></div>
         <div class="plate"><img src="assets/sponsors/own-the-prompt.webp" alt="OwnThePrompt logo" loading="lazy" width="1200" height="304"></div>
+        <div class="plate tall"><img src="assets/sponsors/sowshe-a.webp" alt="SOWSHE-A logo" loading="lazy" width="1200" height="797"></div>
+        <div class="plate"><img src="assets/sponsors/ehs-manager.webp" alt="EHS Manager logo" loading="lazy" width="1200" height="600"></div>
+      </div>
+    </div>
+    <div class="pt-media-logos reveal d1">
+      <div class="pt-logos-l"><h3 id="mediaPartnersTitle">Media Partners</h3></div>
+      <div class="pt-logos">
+        <div class="plate"><img src="assets/sponsors/hse-nations.webp" alt="HSE Nations logo" loading="lazy" width="1200" height="456"></div>
         <div class="plate tall"><img src="assets/sponsors/qhse-directory.webp" alt="QHSE Directory logo" loading="lazy" width="804" height="850"></div>
         <div class="plate tall"><img src="assets/sponsors/shedai.webp" alt="SHEDAI logo" loading="lazy" width="1200" height="835"></div>
-        <div class="plate"><img src="assets/sponsors/hse-nations.webp" alt="HSE Nations logo" loading="lazy" width="1200" height="456"></div>
-        <div class="plate tall"><img src="assets/sponsors/sowshe-a.webp" alt="SOWSHE-A logo" loading="lazy" width="1200" height="797"></div>
+        <div class="plate tall"><img src="assets/sponsors/tbc-logo.webp" alt="The Baroda Chronicles logo" loading="lazy" width="178" height="221"></div>
       </div>
     </div>
   </div>
@@ -1366,7 +1365,7 @@ footer ul a:hover{color:var(--teal)}
         ['14:35', 'Keynote: HSE Digital Transformation: Us vs Them? (working title)', TBA],
         ['14:50', 'Are We Digitally Capable to Challenge, Question, Decide & Act?', IKE],
         ['15:10', 'Break'],
-        ['15:25', 'Beyond Traditional HSE', 'Cori Carroll'],
+        ['15:25', 'Beyond Traditional HSE', 'Cori Carroll, CRSP'],
         ['15:55', 'Director-level interview', 'Ayomide Ojo'],
         ['16:20', 'Break'],
         ['16:35', 'Plan for the week', IKE],
@@ -1607,10 +1606,12 @@ footer ul a:hover{color:var(--teal)}
     { n: 'Subhrajeet Patra', f: 'subhrajeet-patra', r: ['Day 2 · Diagnose: AI & Automation'] },
     { n: 'Supriya Naidu', f: 'supriya-naidu', r: ['Day 5 · Human + AI Masterclass'] },
     { n: 'Zoe Borde', f: 'zoe-borde', r: ['Day 2 · Diagnose: Tools & Systems', 'Day 5 · Tools & Systems Roadmap Lab'] },
-    { tba: true, n: 'Speaker to be announced', r: [] },
-    { tba: true, n: 'Speaker to be announced', r: [] },
-    { tba: true, n: 'Speaker to be announced', r: [] },
-    { tba: true, n: 'Keynote speaker', r: ['Day 1 · Keynote'] }
+    { n: 'Ayomide Ojo', f: 'ayomide-ojo', profile: 'ayomide-ojo', r: ['Day 1 · Director-level interview'] },
+    { n: 'Jonathan Wensley', f: 'jonathan-wensley', profile: 'jonathan-wensley', r: ['Day 4 · Panel'] },
+    { n: 'Cori Carroll, CRSP', f: 'cori-carroll', profile: 'cori-carroll', r: ['Day 1 · HSE practitioner to tech'] },
+    { n: 'Michael Kraemer', profile: 'michael-kraemer', r: ['Day 4 · Tools & Systems'] },
+    { tba: true, n: 'Keynote speaker', r: ['Day 1 · Keynote'] },
+    { tba: true, n: 'Speaker to be announced', r: [] }
   ];
   var rail = $('#rail');
   rail.innerHTML = SPEAKERS.map(function (sp) {
@@ -1620,9 +1621,12 @@ footer ul a:hover{color:var(--teal)}
         '<img src="assets/branding/vigil-mark.svg" alt="" width="78" height="83"><span class="tba-txt">To be announced</span></div></div>' +
         '<h3>' + esc(sp.n) + '</h3><span class="role tbc">To be announced</span>' + roles + '</article>';
     }
-    return '<article class="spk"><div class="pframe"><div class="vframe">' +
-      '<img src="assets/speakers/' + sp.f + '-portrait.webp" alt="Portrait of ' + esc(sp.n) + '" loading="lazy" width="720" height="900"></div></div>' +
-      '<h3>' + esc(sp.n) + '</h3>' + roles + '</article>';
+    var portrait = sp.f ? '<img src="assets/speakers/' + sp.f + '-portrait.webp" alt="Portrait of ' + esc(sp.n) + '" loading="lazy" width="720" height="900">' :
+      '<img src="assets/branding/vigil-mark.svg" alt="" width="78" height="83">';
+    var frame = '<div class="vframe' + (sp.f ? '' : ' portrait-pending') + '">' + portrait + '</div>';
+    var profile = sp.profile ? '/speakers/' + sp.profile + '/' : '';
+    return '<article class="spk"><div class="pframe">' + (profile ? '<a href="' + profile + '" aria-label="View ' + esc(sp.n) + ' profile">' + frame + '</a>' : frame) + '</div>' +
+      '<h3>' + (profile ? '<a href="' + profile + '">' + esc(sp.n) + '</a>' : esc(sp.n)) + '</h3>' + roles + '</article>';
   }).join('');
   var prev = $('#railPrev'), next = $('#railNext'), bar = $('#railBar');
   function railStep() { var c = rail.querySelector('.spk'); return c ? c.getBoundingClientRect().width + parseFloat(getComputedStyle(rail).columnGap || 28) : 300; }

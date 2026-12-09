@@ -5,6 +5,8 @@
 .profile-hero{padding-top:clamp(54px,7vw,84px)}
 .profile-grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px;align-items:center}
 .profile-photo{width:240px;height:300px;object-fit:cover;object-position:center top;border:1px solid var(--line-2);border-radius:var(--r)}
+.profile-photo-pending{display:grid;place-items:center;background:var(--deep)}
+.profile-photo-pending img{width:68px;height:auto}
 .profile-grid h1{font-size:clamp(44px,6vw,76px);line-height:1.08;margin:18px 0}
 .profile-grid p:not(.label):not(.fine){color:var(--mist);margin-top:12px}
 .profile-grid .profile-role{font-size:clamp(17px,2vw,22px);color:var(--white)!important}

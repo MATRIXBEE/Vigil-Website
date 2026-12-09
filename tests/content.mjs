@@ -69,7 +69,7 @@ check('Days 1–4 session times follow Detailed Plan V3', () => {
 });
 check('Days 1–4 named speakers sit in the correct slots', () => {
   const at = (d, t) => DAYS[d].sessions.find(s => s[0] === t)[2];
-  assert.equal(at(0, '15:25'), 'Cori Carroll'); assert.equal(at(0, '15:55'), 'Ayomide Ojo');
+  assert.equal(at(0, '15:25'), 'Cori Carroll, CRSP'); assert.equal(at(0, '15:55'), 'Ayomide Ojo');
   assert.equal(at(1, '14:35'), 'Sarah Power'); assert.equal(at(1, '15:20'), 'Zoe Borde'); assert.equal(at(1, '15:50'), 'Subhrajeet Patra');
   assert.equal(at(2, '14:35'), 'Bulat Almukhametov'); assert.equal(at(2, '15:20'), 'Claudia Soares'); assert.equal(at(2, '15:50'), 'Jaina Ko');
   assert.match(at(2, '16:20'), /^Funmi Adegbola/); assert.equal(at(3, '15:50'), 'Isaac Ochulor');
@@ -78,7 +78,7 @@ check('unconfirmed speakers are placeholders, not names', () => {
   assert.equal(DAYS[0].sessions[2][2].tba, 'To be announced');
   assert.equal(DAYS[3].sessions[2][2].tba, 'To be announced');
   assert.equal(DAYS[3].sessions[4][2].tba, 'To be announced');
-  assert.doesNotMatch(html, /Mogollon|Laura|Kraemer|Serhat|Ngozi|Karly|AI summit companion/);
+  assert.doesNotMatch(html, /Mogollon|Laura|Serhat|Ngozi|Karly|AI summit companion/);
   assert.match(DAYS[0].sessions[2][1], /\(working title\)$/);
 });
 check('Day 5 offers five parallel rooms: three Roadmap Labs and two Masterclasses', () => {
@@ -149,16 +149,19 @@ check('Checkpoint content uses three lenses without calling them dimensions', ()
 });
 
 /* ---------- Speakers ---------- */
-check('homepage speaker rail keeps Ike first and the reserved keynote last', () => {
+check('homepage speaker rail keeps Ike first, new profiles linked, and two placeholders last', () => {
   const ctx = vm.createContext({});
   vm.runInContext(slice('  var SPEAKERS = ', '  var rail =') + ';this.S=JSON.parse(JSON.stringify(SPEAKERS));', ctx);
   ctx.S = plain(ctx.S);
   assert.deepEqual(ctx.S.map(s => s.n), ['Ike Aigbogun', 'Bulat Almukhametov', 'Sarah Power', 'Funmi Adegbola',
     'Isaac Ochulor', 'Jaina Ko', 'Claudia Soares', 'Subhrajeet Patra', 'Supriya Naidu', 'Zoe Borde',
-    'Speaker to be announced', 'Speaker to be announced', 'Speaker to be announced', 'Keynote speaker']);
-  assert.equal(ctx.S.at(-1).tba, true); assert.equal(ctx.S.at(-1).f, undefined);
-  assert.deepEqual(ctx.S.at(-1).r, ['Day 1 · Keynote']);
-  assert.equal(ctx.S.slice(-4, -1).filter(s => s.tba && !s.f && s.r.length === 0).length, 3);
+    'Ayomide Ojo', 'Jonathan Wensley', 'Cori Carroll, CRSP', 'Michael Kraemer',
+    'Keynote speaker', 'Speaker to be announced']);
+  assert.deepEqual(ctx.S.slice(-2).map(s => s.tba), [true, true]);
+  assert.deepEqual(ctx.S.at(-2).r, ['Day 1 · Keynote']);
+  assert.equal(ctx.S.at(-1).r.length, 0);
+  for (const speaker of ctx.S.slice(10, 14)) assert.equal(typeof speaker.profile, 'string');
+  assert.equal(ctx.S[13].f, undefined);
 });
 check('no Speak at VIGIL links, cards or buttons', () => {
   assert.doesNotMatch(html, /href="\/speak"|>Speak at VIGIL<|Have evidence worth sharing/);
@@ -197,20 +200,24 @@ check('chart highlights C-suite and Leader, not Advisor', () => {
   assert.deepEqual(rows.map(r => r[3]), ['17.5', '23.8', '41.3', '6.3', '3.2', '7.9']);
 });
 
-check('pass prices and benefits match the approved decisions', () => {
-  const t = text(slice('<div class="passes', '<div class="pass-foot">'));
-  ['$0', '$197', '$997', 'from $3,997', 'Up to 5 people', 'Access to Days 1–4 live sessions', '48-hour access to session recordings',
+check('homepage review preview has Free and Early Bird VIP cards only', () => {
+  const cards = slice('<div class="passes', '<div class="pass-foot">');
+  const t = text(cards);
+  ['$0', 'Starts at $147', 'Early Bird pricing ends 31 January 2027', 'Access to Days 1–4 live sessions', '48-hour access to session recordings',
     'Full access to Day 5, Blueprint Day', 'The three Roadmap Labs and two Masterclasses', 'Live Zoom rooms', 'CPD certificate',
-    'Summit platform access', 'Post-summit four-week Digital Sprint implementation clinics', 'Corporate team access']
+    'Summit platform access', 'Learn more about VIP']
     .forEach(k => assert.ok(t.includes(k), k));
+  assert.equal((cards.match(/class="pname"/g) || []).length, 2);
+  assert.doesNotMatch(t, /VIP\+|Corporate|\$197|\$2,197/);
   assert.doesNotMatch(t, /ongoing support|ongoing implementation support/i);
   assert.doesNotMatch(t, /support to deliver your plan/i);
   assert.doesNotMatch(html, /Day 5: Roadmap|Day 5, Roadmap|Recordings are for VIP/);
 });
-check('Corporate pass has JOIN NOW and Request an Invoice without a form', () => {
-  const card = slice('<div class="ptop"><h3 class="pname">Corporate</h3>', '</article>');
-  assert.match(card, /data-register="corporate" href="https:\/\/summit\.wearevigil\.global\/invitation\?code=C7GA72">JOIN NOW<\/a>/);
-  assert.match(card, /href="mailto:ike@wearevigil\.global\?subject=Corporate%20Pass%20Invoice%20Request%20%E2%80%93%20VIGIL%20Summit%202027">Request an Invoice<\/a>/);
+check('Corporate upgrade and invoice remain on VIP sales page', () => {
+  const page = fs.readFileSync(path.join(root, 'vip/index.html'), 'utf8');
+  const card = page.slice(page.indexOf('<p class="label">Corporate</p>'), page.indexOf('</article>', page.indexOf('<p class="label">Corporate</p>')));
+  assert.match(card, /href="https:\/\/summit\.wearevigil\.global\/invitation\?code=C7GA72">Join with your team<\/a>/);
+  assert.match(card, /href="mailto:ike@wearevigil\.global\?subject=Corporate%20Pass%20Invoice%20Request%20%E2%80%93%20VIGIL%20Summit%202027">Request an invoice<\/a>/);
   assert.doesNotMatch(card, /<form|invoice is automatically/i);
 });
 
@@ -231,24 +238,28 @@ check('partners: HeyLina replaces Ensured Safety; NEBOSH excluded; no public pri
   assert.match(pt, /href="mailto:ike@wearevigil\.global\?subject=Partnering%20with%20VIGIL">Partner with VIGIL/);
 });
 
-check('Category Sponsors and Summit Partners have their exact distinct logo sets', () => {
+check('Category, Summit and Media Partners have their exact distinct logo sets', () => {
   const category = slice('<div class="category-logos">', '<div class="pt-summit-logos reveal d1">');
-  const summit = slice('<div class="pt-logos">', '</section>');
+  const summit = slice('<div class="pt-summit-logos reveal d1">', '<div class="pt-media-logos reveal d1">');
+  const media = slice('<div class="pt-media-logos reveal d1">', '</section>');
   const refs = source => [...source.matchAll(/src="assets\/sponsors\/([^\"]+\.webp)" alt="([^\"]+)"/g)];
   const categoryFiles = ['flocrunch', 'nutheory', 'cts'];
-  const summitFiles = ['ai-in-hse', 'heylina', 'evex-safety', 'flowforms', 'haop-light', 'hsz-solutions', 'korviaone', 'own-the-prompt', 'qhse-directory', 'shedai', 'hse-nations', 'sowshe-a'];
+  const summitFiles = ['ai-in-hse', 'heylina', 'evex-safety', 'flowforms', 'haop-light', 'hsz-solutions', 'korviaone', 'own-the-prompt', 'sowshe-a', 'ehs-manager'];
+  const mediaFiles = ['hse-nations', 'qhse-directory', 'shedai', 'tbc-logo'];
   assert.match(html, /<h3 id="categoryTitle">Category Sponsors<\/h3>/);
   assert.match(html, /<h3 id="summitPartnersTitle">Summit Partners<\/h3>/);
+  assert.match(html, /<h3 id="mediaPartnersTitle">Media Partners<\/h3>/);
   assert.doesNotMatch(summit, /class="plate dark"/);
   assert.doesNotMatch(summit, /src="assets\/sponsors\/haop\.webp"/);
   assert.ok(fs.existsSync(path.join(root, 'assets/sponsors/haop.webp')));
   assert.deepEqual(refs(category).map(x => x[1]), categoryFiles.map(x => `${x}.webp`));
   assert.deepEqual(refs(summit).map(x => x[1]), summitFiles.map(x => `${x}.webp`));
-  for (const [, file, alt] of [...refs(category), ...refs(summit)]) {
+  assert.deepEqual(refs(media).map(x => x[1]), mediaFiles.map(x => `${x}.webp`));
+  for (const [, file, alt] of [...refs(category), ...refs(summit), ...refs(media)]) {
     assert.ok(alt.endsWith(' logo'));
     assert.ok(fs.statSync(path.join(root, 'assets/sponsors', file)).size > 0);
   }
-  assert.equal(new Set([...refs(category), ...refs(summit)].map(x => x[1])).size, 15);
+  assert.equal(new Set([...refs(category), ...refs(summit), ...refs(media)].map(x => x[1])).size, 17);
   assert.match(html, /\.pt-logos\{display:grid;grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
 });
 check('Category Sponsors replaced the old Headline Sponsor placeholder', () => {

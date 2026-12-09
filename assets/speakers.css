@@ -9,6 +9,15 @@ body[data-page="speakers"] .speaker-card .vframe img {
   object-fit: cover;
   object-position: center top;
 }
+body[data-page="speakers"] .speaker-card .vframe.portrait-pending {
+  display: grid;
+  place-items: center;
+}
+body[data-page="speakers"] .speaker-card .vframe.portrait-pending img {
+  width: 68px;
+  height: auto;
+  object-fit: contain;
+}
 .speaker-profile-link {
   display: block;
   color: inherit;

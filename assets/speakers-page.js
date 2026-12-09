@@ -14,21 +14,24 @@
     { name:'Subhrajeet Patra', file:'subhrajeet-patra', sessions:[{day:2,track:'ai',label:'Day 2 · Diagnose: AI & Automation'}] },
     { name:'Supriya Naidu', file:'supriya-naidu', sessions:[{day:5,track:'',label:'Day 5 · Human + AI Masterclass'}] },
     { name:'Zoe Borde', file:'zoe-borde', sessions:[{day:2,track:'tools',label:'Day 2 · Diagnose: Tools & Systems'},{day:5,track:'tools',label:'Day 5 · Tools & Systems Roadmap Lab'}] },
+    { name:'Ayomide Ojo', file:'ayomide-ojo', profile:'ayomide-ojo', sessions:[{day:1,track:'vision',label:'Day 1 · Director-level interview'}] },
+    { name:'Jonathan Wensley', file:'jonathan-wensley', profile:'jonathan-wensley', sessions:[{day:4,track:'',label:'Day 4 · Panel'}] },
+    { name:'Cori Carroll, CRSP', file:'cori-carroll', profile:'cori-carroll', sessions:[{day:1,track:'vision',label:'Day 1 · HSE practitioner to tech'}] },
+    { name:'Michael Kraemer', profile:'michael-kraemer', sessions:[{day:4,track:'tools',label:'Day 4 · Tools & Systems'}] },
     { name:'Keynote speaker', sessions:[{day:1,track:'',label:'Day 1 · Keynote'}] },
-    { name:'Speaker to be announced', sessions:[] },
-    { name:'Speaker to be announced', sessions:[] },
     { name:'Speaker to be announced', sessions:[] }
   ];
   const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const namedSpeakers = speakers.filter(speaker => speaker.file);
-  const unannouncedSpeakers = speakers.filter(speaker => !speaker.file);
+  const namedSpeakers = speakers.filter(speaker => speaker.profile || speaker.file);
+  const unannouncedSpeakers = speakers.filter(speaker => !speaker.profile && !speaker.file);
   function renderCard(speaker) {
     const frame = speaker.file
       ? `<div class="vframe"><img src="/assets/speakers/${speaker.file}-portrait.webp" alt="Portrait of ${escape(speaker.name)}" loading="lazy" width="720" height="900"></div>`
-      : '<div class="vframe tba"><img src="/assets/branding/vigil-mark.svg" alt="" width="68" height="73"></div>';
+      : `<div class="vframe ${speaker.profile ? 'portrait-pending' : 'tba'}"><img src="/assets/branding/vigil-mark.svg" alt="" width="68" height="73"></div>`;
     const labels = [...new Set(speaker.sessions.map(item => item.label))];
-    const nameAndPortrait = speaker.name === 'Ike Aigbogun'
-      ? `<a class="speaker-profile-link" href="/speakers/ike-aigbogun/" aria-label="View Ike Aigbogun's speaker profile">${frame}<h3>${escape(speaker.name)}</h3></a>`
+    const profile = speaker.profile || (speaker.name === 'Ike Aigbogun' ? 'ike-aigbogun' : '');
+    const nameAndPortrait = profile
+      ? `<a class="speaker-profile-link" href="/speakers/${profile}/" aria-label="View ${escape(speaker.name)}'s speaker profile">${frame}<h3>${escape(speaker.name)}</h3></a>`
       : `${frame}<h3>${escape(speaker.name)}</h3>`;
     return `<article class="speaker-card">${nameAndPortrait}${labels.length ? labels.map(label => `<p>${escape(label)}</p>`).join('') : '<p>To be announced</p>'}</article>`;
   }

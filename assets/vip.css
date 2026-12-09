@@ -1,6 +1,6 @@
 /* VIP sales page only. Shared navigation, type, buttons and cards live in pages.css. */
-body[data-page="vip"] .vip-nav { height: 64px; }
-body[data-page="vip"] main { padding-top: 64px; }
+body[data-page="vip"] .vip-nav { height: 72px; }
+body[data-page="vip"] main { padding-top: 72px; }
 body[data-page="vip"] .vip-hero {
   position: relative;
   overflow: hidden;
@@ -24,6 +24,7 @@ body[data-page="vip"] .vip-hero .lead { max-width: 720px; }
 body[data-page="vip"] .vip-price { display: flex; align-items: baseline; gap: 14px; margin-top: 28px; }
 body[data-page="vip"] .vip-price strong { font-size: clamp(42px, 5vw, 60px); line-height: 1; font-weight: 700; }
 body[data-page="vip"] .vip-price span { color: var(--mist); }
+body[data-page="vip"] .vip-early { color: var(--teal); font-size: 13px; margin-top: 10px; }
 body[data-page="vip"] .vip-when { margin-top: 24px; font-size: 15px; font-weight: 500; }
 body[data-page="vip"] .vip-time { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 14px; }
 body[data-page="vip"] .vip-time label { color: var(--mist); font-size: 13px; }

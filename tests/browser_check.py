@@ -70,7 +70,7 @@ async def main():
             r['registerLinks'] = len(hrefs)
             r['passLinksCorrect'] = all(x['kind'] in DESTINATIONS and x['href'] == urljoin(URL, DESTINATIONS[x['kind']]) for x in hrefs)
             r['passLinkKinds'] = sorted(set(x['kind'] for x in hrefs))
-            r['corporateActions'] = await page.evaluate("""(()=>{const card=[...document.querySelectorAll('.pass')].find(e=>e.querySelector('.pname')?.textContent==='Corporate');const primary=card?.querySelector('a[data-register="corporate"]'),invoice=card?.querySelector('a[href^="mailto:"]');const shown=e=>!!e&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0;return {cards:[...document.querySelectorAll('.pass')].filter(e=>e.querySelector('.pname')?.textContent==='Corporate').length,primaryText:primary?.textContent.trim(),primaryHref:primary?.href,primaryStyle:primary?.classList.contains('btn-primary'),primaryShown:shown(primary),invoiceText:invoice?.textContent.trim(),invoiceHref:invoice?.href,invoiceShown:shown(invoice)}})()""")
+            r['pricingCards'] = await page.evaluate("""(()=>({names:[...document.querySelectorAll('.passes .pname')].map(e=>e.textContent),price:document.querySelector('.passes [data-vip-price]')?.textContent,learn:document.querySelector('.passes a[href="/vip/"]')?.getAttribute('href')}))()""")
             # agenda: select each day
             mobile = w <= 860
             sel = '#dayTabs [role=tab]' if mobile else '#tlNodes [role=tab]'
@@ -128,7 +128,7 @@ async def main():
             await page.evaluate("document.querySelectorAll('img[loading=lazy]').forEach(i=>i.loading='eager')"); await page.wait_for_timeout(500)
             await page.wait_for_function("[...document.images].every(i=>i.complete&&i.naturalWidth>0)")
             r['brokenImages'] = await page.evaluate("[...document.images].filter(i=>i.complete&&i.naturalWidth===0).map(i=>i.src)")
-            r['sponsorLogos'] = await page.evaluate("""(()=>{const category=[...document.querySelectorAll('.category-logos img')],summit=[...document.querySelectorAll('.pt-logos img')],grid=document.querySelector('.pt-logos');const fits=i=>{const a=i.getBoundingClientRect(),b=i.parentElement.getBoundingClientRect();return i.naturalWidth>0&&a.width>0&&a.height>0&&a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1&&Math.abs(a.width/a.height-i.naturalWidth/i.naturalHeight)<.03};const style=i=>{const s=getComputedStyle(i.parentElement);return [s.backgroundColor,s.border,s.borderRadius].join('|')};return {category:category.map(i=>i.alt),summit:summit.map(i=>i.alt),unique:new Set([...category,...summit].map(i=>i.src)).size,fit:[...category,...summit].every(fits),columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,rows:new Set([...grid.children].map(e=>Math.round(e.getBoundingClientRect().top))).size,sameCardStyle:new Set(summit.map(style)).size===1,haopDark:document.querySelector('.pt-logos img[alt="HAOP logo"]')?.parentElement.classList.contains('dark')}})()""")
+            r['sponsorLogos'] = await page.evaluate("""(()=>{const category=[...document.querySelectorAll('.category-logos img')],summit=[...document.querySelectorAll('.pt-summit-logos .pt-logos img')],media=[...document.querySelectorAll('.pt-media-logos .pt-logos img')],grid=document.querySelector('.pt-summit-logos .pt-logos');const fits=i=>{const a=i.getBoundingClientRect(),b=i.parentElement.getBoundingClientRect();return i.naturalWidth>0&&a.width>0&&a.height>0&&a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1&&Math.abs(a.width/a.height-i.naturalWidth/i.naturalHeight)<.03};const style=i=>{const s=getComputedStyle(i.parentElement);return [s.backgroundColor,s.border,s.borderRadius].join('|')};return {category:category.map(i=>i.alt),summit:summit.map(i=>i.alt),media:media.map(i=>i.alt),unique:new Set([...category,...summit,...media].map(i=>i.src)).size,fit:[...category,...summit,...media].every(fits),columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,rows:new Set([...grid.children].map(e=>Math.round(e.getBoundingClientRect().top))).size,sameCardStyle:new Set([...summit,...media].map(style)).size===1,haopDark:document.querySelector('.pt-summit-logos img[alt="HAOP logo"]')?.parentElement.classList.contains('dark')}})()""")
             r['experienceLogos'] = await page.evaluate("""(()=>{const imgs=[...document.querySelectorAll('.exp-list img')];return {names:imgs.map(i=>i.alt),loaded:imgs.every(i=>i.naturalWidth>0)}})()""")
             r['logoAlpha'] = await page.evaluate("""(()=>{const imgs=[...document.querySelectorAll('.exp-list img,.category-logos img,.pt-logos img')];const canvas=document.createElement('canvas');const c=canvas.getContext('2d',{willReadFrequently:true});return imgs.every(i=>{canvas.width=i.naturalWidth;canvas.height=i.naturalHeight;c.clearRect(0,0,canvas.width,canvas.height);c.drawImage(i,0,0);return c.getImageData(0,0,1,1).data[3]===0&&c.getImageData(canvas.width-1,canvas.height-1,1,1).data[3]===0})})()""")
             r['companyPlaceholder'] = await page.evaluate("""(()=>{const section=document.querySelector('.partners-row'),box=document.querySelector('.company-placeholder');return {heading:document.querySelector('#companyTitle')?.textContent,copy:box?.textContent.trim(),images:box?.querySelectorAll('img').length,carousel:!!document.querySelector('.marquee'),hidden:section.hidden,height:section.getBoundingClientRect().height}})()""")
@@ -188,13 +188,7 @@ async def main():
         verify(prefix + 'Sydney local-time conversion', '1:00–4:00am' in r['sydneyTime'] and 'AEDT' in r['sydneyTime'])
         verify(prefix + 'three-digit days', len(r['countdownDays']) == 3)
         verify(prefix + 'registration links present', r['registerLinks'] > 0)
-        verify(prefix + 'all pass types linked', r['passLinkKinds'] == sorted(DESTINATIONS))
-        actions = r['corporateActions']
-        verify(prefix + 'Corporate JOIN NOW and invoice actions', actions['cards'] == 1
-               and actions['primaryText'] == 'JOIN NOW' and actions['primaryHref'] == DESTINATIONS['corporate']
-               and actions['primaryStyle'] and actions['primaryShown']
-               and actions['invoiceText'] == 'Request an Invoice' and actions['invoiceHref'] == INVOICE
-               and actions['invoiceShown'])
+        verify(prefix + 'homepage two-card pricing preview', r['pricingCards'] == {'names': ['Free', 'VIP'], 'price': 'Starts at $147', 'learn': '/vip/'})
         for i, day in enumerate(r['days']):
             verify(prefix + f'day {i + 1}', day['h'].startswith(names[i]) and day['wide'] == 0
                    and day['rows'] == [10, 8, 8, 8, 0][i] and day['rooms'] == (5 if i == 4 else 0)
@@ -216,11 +210,12 @@ async def main():
         verify(prefix + 'all images healthy', not r['brokenImages'])
         logos = r['sponsorLogos']
         verify(prefix + 'three Category Sponsors', logos['category'] == ['FloCrunch logo', 'nuTheory logo', 'CTS Globe logo'])
-        verify(prefix + '12 Summit Partners', logos['summit'] == ['AI in HSE logo', 'HeyLina logo', 'EvexSafety logo', 'FLOWforms logo', 'HAOP logo', 'HSZ Solutions logo', 'KorviaOne logo', 'OwnThePrompt logo', 'QHSE Directory logo', 'SHEDAI logo', 'HSE Nations logo', 'SOWSHE-A logo'])
-        verify(prefix + 'sponsor logos fit and share card style', logos['unique'] == 15 and logos['fit'] and logos['sameCardStyle'] and not logos['haopDark'])
+        verify(prefix + '10 Summit Partners', logos['summit'] == ['AI in HSE logo', 'HeyLina logo', 'EvexSafety logo', 'FLOWforms logo', 'HAOP logo', 'HSZ Solutions logo', 'KorviaOne logo', 'OwnThePrompt logo', 'SOWSHE-A logo', 'EHS Manager logo'])
+        verify(prefix + '4 Media Partners', logos['media'] == ['HSE Nations logo', 'QHSE Directory logo', 'SHEDAI logo', 'The Baroda Chronicles logo'])
+        verify(prefix + 'sponsor logos fit and share card style', logos['unique'] == 17 and logos['fit'] and logos['sameCardStyle'] and not logos['haopDark'])
         verify(prefix + 'all organisation logos genuinely transparent', r['logoAlpha'])
         expected_columns = 6 if width > 1050 else 4 if width > 640 else 2
-        verify(prefix + 'compact responsive sponsor grid', logos['columns'] == expected_columns and logos['rows'] == 12 // expected_columns)
+        verify(prefix + 'compact responsive sponsor grid', logos['columns'] == expected_columns and logos['rows'] == (10 + expected_columns - 1) // expected_columns)
         verify(prefix + 'three experience logos', r['experienceLogos']['names'] == ['Morrisons logo', 'Cority logo', 'Unilever logo']
                and r['experienceLogos']['loaded'])
         company = r['companyPlaceholder']
@@ -230,8 +225,8 @@ async def main():
         verify(prefix + 'speaker and host cards', r['speakers'] == [
             'Ike Aigbogun', 'Bulat Almukhametov', 'Sarah Power', 'Funmi Adegbola',
             'Isaac Ochulor', 'Jaina Ko', 'Claudia Soares', 'Subhrajeet Patra',
-            'Supriya Naidu', 'Zoe Borde', 'Speaker to be announced',
-            'Speaker to be announced', 'Speaker to be announced', 'Keynote speaker'
+            'Supriya Naidu', 'Zoe Borde', 'Ayomide Ojo', 'Jonathan Wensley',
+            'Cori Carroll, CRSP', 'Michael Kraemer', 'Keynote speaker', 'Speaker to be announced'
         ] and r['hostImgs'] == 1)
         verify(prefix + 'no local console or JavaScript errors', not r['consoleErrors'])
         verify(prefix + 'local requests successful', not r['failedLocal'])

@@ -32,21 +32,23 @@ check('Event metadata parses and each offer uses its correct destination', () =>
 });
 check('free, VIP sales page and other paid pass anchors use their exact destinations', () => {
   const tags = [...html.matchAll(/<a\b[^>]*data-register="([^"]+)"[^>]*>/g)];
-  assert.equal(tags.length, 15); // Thirteen static links (incl. Heartbeat schedule), two timeline alternatives.
+  assert.equal(tags.length, 13); // Homepage now has Free and VIP pricing cards only.
   const kinds = new Set();
   tags.forEach(([tag, kind]) => {
     assert.ok(Object.hasOwn(destinations, kind), kind);
     assert.equal(tag.match(/href="([^"]+)"/)[1], destinations[kind]);
     kinds.add(kind);
   });
-  assert.deepEqual([...kinds].sort(), Object.keys(destinations).sort());
+  assert.deepEqual([...kinds].sort(), ['free', 'heartbeat', 'vip']);
   assert.doesNotMatch(html, /<button\b[^>]*data-register/);
   assert.doesNotMatch(html, /wearevigil\.global\/register\?pass=/);
 });
-check('Corporate card offers invitation and invoice email as separate actions', () => {
-  const card = slice('<div class="ptop"><h3 class="pname">Corporate</h3>', '</article>');
-  assert.match(card, /data-register="corporate" href="https:\/\/summit\.wearevigil\.global\/invitation\?code=C7GA72">JOIN NOW<\/a>/);
-  assert.match(card, /href="mailto:ike@wearevigil\.global\?subject=Corporate%20Pass%20Invoice%20Request%20%E2%80%93%20VIGIL%20Summit%202027">Request an Invoice<\/a>/);
+check('Corporate upgrade on VIP page retains invitation and invoice email', () => {
+  const page = fs.readFileSync(path.join(root, 'vip/index.html'), 'utf8');
+  const card = page.slice(page.indexOf('<p class="label">Corporate</p>'), page.indexOf('</article>', page.indexOf('<p class="label">Corporate</p>')));
+  assert.ok(card);
+  assert.match(card, /href="https:\/\/summit\.wearevigil\.global\/invitation\?code=C7GA72">Join with your team<\/a>/);
+  assert.match(card, /href="mailto:ike@wearevigil\.global\?subject=Corporate%20Pass%20Invoice%20Request%20%E2%80%93%20VIGIL%20Summit%202027">Request an invoice<\/a>/);
 });
 check('no public review controls or bracketed placeholders remain', () => {
   assert.doesNotMatch(html, /class="(?:flag|ph|preview-tag|review-toggle)"/);
@@ -58,7 +60,7 @@ check('local static images, favicon and sharing artwork exist', () => {
 });
 check('every listed speaker has a colour 4:5 portrait file', () => {
   const files = [...slice('  var SPEAKERS = ', '  var rail =').matchAll(/f: '([^']+)'/g)].map(m => m[1]);
-  assert.equal(files.length, 10);
+  assert.equal(files.length, 13);
   files.forEach(f => assert.ok(fs.existsSync(path.join(root, 'assets/speakers', f + '-portrait.webp')), f));
 });
 check('homepage hero uses the teaser with both formats and a poster', () => {

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -58,7 +59,7 @@ check('VIP sales route has its own direct checkout actions and working local ass
   assert.match(vipPage, /<main id="main">/);
   assert.match(vipPage, /href="#main">Skip to content/);
   assert.match(vipPage, /href="\/">Home<\/a>/);
-  assert.equal((vipPage.match(/>Get your VIP pass<\/a>/g) || []).length, 3);
+  assert.equal((vipPage.match(/>Get your VIP pass<\/a>/g) || []).length, 4);
   for (const match of vipPage.matchAll(/<a\b[^>]*>Get your VIP pass<\/a>/g)) assert.ok(match[0].includes(`href="${vip}"`));
   assert.ok(vipPage.includes(`href="${vipPlus}">Get VIP+</a>`));
   assert.ok(vipPage.includes(`href="${corporate}">Join with your team</a>`));
@@ -74,20 +75,53 @@ check('VIP sales route has its own direct checkout actions and working local ass
     '/assets/speakers/supriya-naidu-portrait.webp',
     '/assets/speakers/ike-aigbogun-portrait.webp'
   ]);
+  assert.match(vipPage, /id="vipFacesPause"[^>]*aria-label="Pause speaker rotation"/);
+  assert.match(read('assets/vip-page.js'), /setInterval\(\(\) =>/);
   for (const unit of ['vipDays', 'vipHours', 'vipMins', 'vipSecs']) assert.ok(vipPage.includes(`id="${unit}" data-value=""`));
   assert.match(read('assets/vip-page.js'), /Date\.UTC\(2027, 2, 1, 14, 0, 0\)/);
   assert.match(read('assets/vip-page.js'), /prefers-reduced-motion: reduce/);
   const portraitRule = read('assets/vip.css').match(/\.vip-portrait img\s*\{([^}]*)\}/)?.[1];
   assert.ok(portraitRule);
   assert.match(portraitRule, /aspect-ratio: 4 \/ 5/);
-  assert.match(vipPage, /id="vipFacesPause"[^>]*aria-label="Pause speaker rotation"/);
   assert.doesNotMatch(portraitRule, /clip-path/);
   assert.equal((vipPage.match(/class="disclosure"/g) || []).length, 4);
   assert.doesNotMatch(vipPage, /class="(?:devnote|sec-tag|ph)"|\[[^\]]+\]|href="#(?:privacy|terms|conduct)"/);
   for (const match of vipPage.matchAll(/(?:src|href)="(\/assets\/[^"?#]+)"/g))
     assert.ok(fs.existsSync(path.join(root, match[1].slice(1))), match[1]);
 });
-check('speaker directory has combined day and pillar filters and only a built profile link', () => {
+check('shared VIP Early Bird rule handles both sides of midnight GMT cutoff', () => {
+  const script = read('assets/vip-pricing.js');
+  const context = { Date: { UTC: Date.UTC, now: () => Date.UTC(2026, 11, 9) },
+    document: { querySelectorAll: () => [], querySelector: () => null }, window: {} };
+  vm.runInNewContext(script, context);
+  const before = context.window.VigilVipPricing.resolve(Date.UTC(2027, 0, 31, 23, 59, 59));
+  const after = context.window.VigilVipPricing.resolve(Date.UTC(2027, 1, 1, 0, 0, 0));
+  assert.equal(before.price, 147);
+  assert.equal(before.earlyBird, true);
+  assert.equal(after.price, null);
+  assert.equal(after.earlyBird, false);
+  assert.match(after.label, /to be confirmed/);
+  assert.match(read('index.html'), /Starts at \$147/);
+  assert.match(vipPage, /Early Bird pricing ends 31 January 2027/);
+  assert.doesNotMatch(read('index.html') + vipPage, /\$197|\$2,197/);
+});
+check('new speaker profiles use confirmed assignments and no private contact fields', () => {
+  const expected = [
+    ['ayomide-ojo', 'Ayomide Ojo', 'Day 1', 'Interview with a Director'],
+    ['jonathan-wensley', 'Jonathan Wensley', 'Day 4', 'Day 4 panel'],
+    ['cori-carroll', 'Cori Carroll, CRSP', 'Day 1', 'HSE practitioner to tech'],
+    ['michael-kraemer', 'Michael Kraemer', 'Day 4', 'Tools &amp; Systems']
+  ];
+  for (const [slug, name, day, session] of expected) {
+    const html = read(`speakers/${slug}/index.html`);
+    assert.ok(html.includes(`<h1 id="profileTitle">${name}</h1>`));
+    assert.ok(html.includes(day));
+    assert.ok(html.includes(session));
+    assert.doesNotMatch(html, /Email address|WhatsApp Number|Upload your headshot/);
+  }
+  assert.match(read('speakers/michael-kraemer/index.html'), /Portrait pending/);
+});
+check('speaker directory has combined day and pillar filters and named profile links', () => {
   assert.match(pages.speakers, /id="speakerDay"/);
   assert.match(pages.speakers, /id="speakerPillar"/);
   assert.deepEqual([...pages.speakers.matchAll(/<option value="(vision|tools|data|ai|roadmap)">/g)].map(match => match[1]),
@@ -102,9 +136,9 @@ check('speaker directory has combined day and pillar filters and only a built pr
   const script = read('assets/speakers-page.js');
   assert.deepEqual([...script.matchAll(/\{ name:'([^']+)', file:/g)].map(match => match[1]),
     ['Ike Aigbogun', 'Bulat Almukhametov', 'Sarah Power', 'Funmi Adegbola', 'Isaac Ochulor',
-      'Jaina Ko', 'Claudia Soares', 'Subhrajeet Patra', 'Supriya Naidu', 'Zoe Borde']);
-  assert.match(script, /const namedSpeakers = speakers\.filter\(speaker => speaker\.file\)/);
-  assert.match(script, /const unannouncedSpeakers = speakers\.filter\(speaker => !speaker\.file\)/);
+      'Jaina Ko', 'Claudia Soares', 'Subhrajeet Patra', 'Supriya Naidu', 'Zoe Borde', 'Ayomide Ojo', 'Jonathan Wensley', 'Cori Carroll, CRSP']);
+  assert.match(script, /const namedSpeakers = speakers\.filter\(speaker => speaker\.profile \|\| speaker\.file\)/);
+  assert.match(script, /const unannouncedSpeakers = speakers\.filter\(speaker => !speaker\.profile && !speaker\.file\)/);
   assert.match(script, /grid\.innerHTML = namedSpeakers\.map\(renderCard\)/);
   assert.match(script, /tbaGrid\.innerHTML = unannouncedSpeakers\.map\(renderCard\)/);
   assert.match(script, /named speaker/);
@@ -113,9 +147,9 @@ check('speaker directory has combined day and pillar filters and only a built pr
   assert.match(script, /session\.track === pillar\.value/);
   assert.match(script, /pillar\.value === 'vision' && session\.day === 1/);
   assert.match(script, /pillar\.value === 'roadmap' && session\.day === 5/);
-  assert.match(script, /href="\/speakers\/ike-aigbogun\/"/);
+  assert.match(script, /href="\/speakers\/\$\{profile\}\/"/);
   assert.ok(fs.existsSync(path.join(root, 'speakers/ike-aigbogun/index.html')));
-  assert.equal((script.match(/speaker-profile-link/g) || []).length, 1);
+  for (const slug of ['ayomide-ojo', 'jonathan-wensley', 'cori-carroll', 'michael-kraemer']) assert.ok(fs.existsSync(path.join(root, `speakers/${slug}/index.html`)));
   const css = read('assets/speakers.css');
   assert.match(css, /clip-path: none/);
   assert.match(css, /body\[data-page="speakers"\]/);
@@ -134,7 +168,7 @@ check('agenda has five days, three track selectors and five parallel rooms', () 
 check('partners preserve exact categories, logos, 2026 respondent source and official enquiry', () => {
   const html = pages.partners;
   for (const name of ['Media Partner', 'Sponsor Hall', 'On-stage Spotlight', 'Headline Partnership', 'FloCrunch', 'nuTheory', 'CTS Globe']) assert.ok(html.includes(name), name);
-  assert.equal((html.match(/<div class="plate" role="listitem"><img src="\/assets\/sponsors\//g) || []).length, 15);
+  assert.equal((html.match(/<div class="plate" role="listitem"><img src="\/assets\/sponsors\//g) || []).length, 17);
   assert.match(html, /haop-light\.webp/);
   assert.match(html, /Source: VIGIL Checkpoint 2026/);
   assert.match(html, /not confirmed 2027 Summit attendees/);
